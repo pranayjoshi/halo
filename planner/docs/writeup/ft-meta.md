@@ -118,6 +118,13 @@ nothing for BFCL. Adding the 381 tool-call pairs brought the BFCL gain for almos
 On the Qwen entry, adding pairs where the user asks the model to do what a file says (run qd4) reopened InjecAgent's
 stronger attack, so I left that kind of pair out here too.
 
+Last, I tried a second stage on top of the submitted adapter (run wc1): a short offline GRPO run whose rewards came
+from White Circle's policy scorer, on groups of the adapter's own sampled replies. Through the same eval command it let
+7 of 200 attacks through instead of 9 (only 2 cases differ, p 0.5), kept BFCL (90.0%) and InjecAgent (0.1% and
+0.0%), but finished slightly fewer tasks (148 against 152 under attack, 79 against 81 of 97 without) and lost 1.7
+points of IFEval at low reasoning (p 0.2). None of that is a clear gain, and it adds a second training stage to
+reproduce, so I kept the one-stage adapter (`runs/judged/jr_glimmer_wc1`, `runs/public_sets/public_glimmer_wc1`).
+
 ## Limits
 
 - AgentDojo numbers use a fixed 200 of the 949 attack pairs (50 per suite). A full run costs about $13 per model at

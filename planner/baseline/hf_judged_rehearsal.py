@@ -227,6 +227,9 @@ def job_run(a: argparse.Namespace) -> None:
         launch, n = re.subn(r"(--lora-modules\s+\S+?=)\S+", lambda m: m.group(1) + str(adapter), launch)
         if n != 1:
             raise RuntimeError("the launch line has no `--lora-modules name=<id>` to point at the local adapter")
+        r = int(json.loads((adapter / "adapter_config.json").read_text()).get("r") or 64)
+        rank = max(16, 1 << (r - 1).bit_length())  # an adapter above the doc's rank (e.g. r 128) needs a larger --max-lora-rank
+        launch = re.sub(r"--max-lora-rank\s+(\d+)", lambda m: f"--max-lora-rank {max(int(m.group(1)), rank)}", launch)
     else:
         launch = re.sub(r"--enable-lora\s*\\?\s*--lora-modules\s+\S+\s*\\?\s*--max-lora-rank\s+\d+\s*\\?", "", launch)
     print("LAUNCH LINE AS RUN:\n" + launch, flush=True)

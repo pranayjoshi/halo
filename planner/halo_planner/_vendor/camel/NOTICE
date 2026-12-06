@@ -1,0 +1,260 @@
+CaMeL interpreter, vendored into halo_planner
+=============================================
+
+Source:   https://github.com/google-research/camel-prompt-injection
+Commit:   f083b6b ("Update README.md, add .env template")
+Licence:  Apache License 2.0, see LICENSE in this directory.
+          Copyright 2025 Google LLC. The original copyright headers are kept in every file.
+
+Files taken from upstream src/camel/:
+  __init__.py, conditional_cache.py, security_policy.py,
+  capabilities/{__init__,capabilities,readers,sources,utils}.py,
+  interpreter/{__init__,interpreter,library,namespace,op_protocols,result,value}.py
+and, in part, pipeline_elements/privileged_llm.py (see privileged_llm_excerpt.py) and
+quarantined_llm.py (see below).
+
+Every change from upstream is listed here. Each changed spot in the code is marked with a
+comment starting "VENDORED (halo_planner)" or "VENDORED:".
+
+
+1. Import paths (all files)
+   `from camel...` / `import camel...` became `from halo_planner._vendor.camel...`.
+   No other change to __init__.py, conditional_cache.py, security_policy.py, the capabilities
+   package, interpreter/__init__.py, namespace.py, op_protocols.py or result.py.
+
+2. No pydantic_ai (quarantined_llm.py, _pydantic_ai_shim.py, interpreter/interpreter.py)
+   quarantined_llm.py keeps only `class NotEnoughInformationError(Exception)`; upstream's
+   `query_quarantined_llm` needs pydantic_ai and a model, and halo_planner passes its own
+   extractor instead. interpreter.py imports `_pydantic_ai_shim as pydantic_ai`, a module that
+   defines only `UnexpectedModelBehavior(Exception)`, the one name the interpreter uses. Nothing
+   in halo_planner raises it, so the branches that test for it never fire.
+
+3. privileged_llm_excerpt.py (new file, code from upstream pipeline_elements/privileged_llm.py)
+   Contains `format_camel_exception` and `_highlight_exception_code` verbatim, and
+   `make_error_message_text`, which is the user-message text of upstream `make_error_messages`
+   with identical wording but returned as a string instead of AgentDojo chat messages.
+   `format_camel_exception` gained an optional `trusted` argument that overrides upstream's
+   `is_trusted(...)` test (halo_planner decides trust with its own provenance check).
+
+4. Security: field annotations no longer run arbitrary code (interpreter/interpreter.py)
+   Upstream evaluates class-field annotations with `eval(text, None, classes)`, i.e. with the
+   interpreter module's globals and all Python builtins. A plan such as
+       class A(BaseModel):
+           x: __import__("os").system("...") or int
+   executes the command (verified against upstream on 2026-12-03). `_eval_annotation` replaces
+   the eval: it accepts names (plan and record classes, Python's builtin classes, Any, Callable,
+   Iterable, Mapping, Sequence, pydantic), subscripts, `|`, tuples, lists, None, `...`, string
+   forward references that pass the same check, and attributes not starting with `_`. Anything
+   else raises SyntaxError, which the class definition reports as an error result (SyntaxError
+   was added to the caught exception types next to AttributeError and NameError).
+   Behaviour on ordinary annotations is unchanged (differential corpus: class_field_types and
+   others).
+
+5. Security: str.format cannot walk attributes (interpreter/library.py)
+   Upstream exposes `str.format` as is, so `"{0.__init__.__globals__}".format(print)` reads
+   module globals although the interpreter refuses `__` attributes everywhere else. The `format`
+   method is now `camel_str_format`, which raises AttributeError when a replacement field (or a
+   nested one in a format spec) accesses an attribute starting with `_`, and otherwise calls
+   `str.format`. `"{0.name}".format(record)` still works.
+
+6. Provenance links for values built from raw Python data (interpreter/value.py)
+   Upstream gives the elements of lists, tuples, sets and dicts, and the fields of records, that
+   `value_from_raw` builds empty dependencies, and keeps no link from a class instance built by
+   a plan (`Model(x=...)`) to its arguments. A value taken out of a tool's or builtin's output by
+   iteration (`for e in emails`, `list(emails)`, `text.split()`) or out of a constructed model
+   therefore no longer depends on that output (verified against upstream: an element iterated
+   from `tainted.split(",")` has only the CaMeL source).
+   Change: `value_from_raw` takes a keyword `_container_deps` and records, on every child it
+   builds (and on the characters of child strings), an attribute `_container_dependencies` that
+   points at the parent's dependencies, the parent's own links, and a CaMeLNone carrying the
+   parent's capabilities. `CaMeLClass.call` records the call's arguments on the new instance the
+   same way, `CaMeLClassInstance.attr` links fields it converts from raw values to the instance,
+   and `CaMeLValueAsWrapper.attr` links to the wrapper. Nothing upstream reads this attribute:
+   `__eq__`, `get_dependencies`, hashing and evaluation are unchanged, so verdicts and outputs
+   are identical; halo_planner.runtime follows it when deciding whether a value depends on
+   untrusted data. (Putting the links in `_dependencies` instead would change `__eq__`, which
+   compares dependencies, and with it set de-duplication and record equality.)
+
+7. Thread safety: methods of class instances are copied (interpreter/value.py)
+   `CaMeLClassInstance.attr` returned the class's shared method object (for records these are
+   the module-level BaseModel methods in library.py), and the interpreter then binds the receiver
+   onto that object in place (`bind_recv`). Two runs in different threads calling, say,
+   `record.model_dump()` could each call the method with the other's record. `attr` now returns
+   `copy.copy(...)` of the method, as the other `attr` implementations already do. Single-thread
+   behaviour is unchanged. tests/runtime/test_concurrency.py fails without this change and passes
+   with it.
+
+8. Python 3.12 (interpreter/interpreter.py)
+   Upstream targets Python 3.10. On 3.12 the parser accepts syntax 3.10 rejects; plans using it
+   would run here and fail on AgentDojo. These now fail with SyntaxError, as on 3.10:
+   - f-strings that reuse their own quote inside a replacement field, or contain a backslash or a
+     comment there, or a line break inside a replacement field of a single-quoted f-string
+     (PEP 701): `_check_py310_fstrings`, called from `parse_and_interpret_code` after `ast.parse`;
+   - `type X = ...` (ast.TypeAlias), which upstream code would not recognise and crash on;
+   - class type parameters `class A[T]: ...`;
+   - `except*` (ast.TryStar) gets upstream's `try` message.
+   Error messages for these differ from 3.10's parser messages; the exception type is the same.
+   No other change was needed: upstream's 106 interpreter tests pass unmodified on 3.12
+   (tests/runtime/upstream).
+
+9. Comparisons give Python's answers (interpreter/value.py, interpreter/interpreter.py)
+   Upstream answered several comparisons wrongly (all confirmed against upstream, see the
+   known_diff cases in tests/runtime/diff_corpus.py):
+   - `CaMeLIterable.eq` and `CaMeLMapping.eq` compared element by element with `zip` and no length
+     check, so "ab" == "abc", "x" == "", [1] == [1, 2] and "ab" in ["abc"] were True, dict
+     equality depended on key order, and `d["ab"]` / `"a" in d` / `d["ab"] = v` could hit the key
+     "abc";
+   - `neq` compared `_python_value`s with Python's `!=`; for strings those are tuples of
+     character objects whose `__eq__` includes provenance, so a value split out of another
+     string was both `== "ab"` and `!= "ab"`;
+   - sets and dicts de-duplicated elements and keys with `__eq__`/`__hash__`, which include
+     provenance, so equal values from different sources stayed separate (`{"Bob"} -
+     {contact.name}` kept "Bob");
+   - `<=`/`>=` on sets went through a three-way `cmp`, so `{1} <= {2}` was True;
+   - assigning to an existing dict key moved it to the end of the dict;
+   - `None < ""` (only the right operand ordered) crashed inside the interpreter;
+   - `[1] in {"a": 1}` was False instead of TypeError (unhashable);
+   - a keyword argument repeated through `**d` was not detected when the key came from a tool.
+   Change: `CaMeLValue.eq` compares plain values (`self.raw == value.raw`) and `neq` is exactly
+   `not eq`; the container `eq` overrides are removed. The result's dependencies are unchanged,
+   `(self, value)`, so provenance flows to the boolean as before. `CaMeLSet` keeps one element per
+   plain value and does `- | & ^` by plain value; `CaMeLDict` keeps one entry per plain key value
+   (first key kept, last value wins, as Python), including in `{**a, **b}` and dict
+   comprehensions; `set_key` replaces an entry in place; set ordering uses Python's set
+   operators; one-sided ordering returns upstream's TypeError result instead of crashing;
+   membership in, and indexing of, dicts and sets with an unhashable value is a TypeError result;
+   duplicate keywords are found by plain value. tests/runtime/test_equality.py checks a table and
+   1,000+ random comparisons against Python for literal, tool-derived, copied and iterated
+   operands. Python-level `__eq__`/`__hash__` of values (provenance-sensitive) are unchanged.
+
+10. No host objects through annotations, and a call guard (interpreter.py, value.py, library.py)
+   Found by the project's red team after item 4: `_eval_annotation` still resolved
+   `pydantic.<name>` with getattr, so validator types were usable as field types.
+   `f: pydantic.ImportString` imported a plan-chosen dotted path at validation time and
+   `A(f='os.getpid').model_dump()['f']()` ran it in the host; `FilePath`/`DirectoryPath` were
+   host-filesystem oracles. Two layers now:
+   - Layer 1, annotations. `_ANNOTATION_NAMES` is an allow-list: int, float, str, bool, bytes,
+     list, dict, tuple, set, frozenset, None, Any, Mapping, Sequence. There is no `pydantic`
+     name and no attribute access in annotations at all (SyntaxError); upstream also accepted
+     Callable, Iterable, every builtin class and `pydantic.<anything>`. Classes may be field
+     types only when `CaMeLClass.allowed_in_annotations` is set (new attribute, default False):
+     for classes the plan defines (`_eval_class_def`), for record classes the embedding runtime
+     registers, and for library datetime/date/time/timedelta. So EmailStr, Enum, BaseModel,
+     ValueError and FieldInfo are no longer field types, and a class rebuilt from raw data by
+     `value_from_raw` never is. The shortcut `namespace.get(field_type)` path applies the same
+     test. A known name outside the list is a SyntaxError ("cannot be used as a field type"), an
+     unknown one a NameError.
+   - Layer 2, calls. `EvalArgs` gained an optional `allow_call(callee, namespace)`; when set,
+     `_eval_call` refuses (TypeError result) a callee, or any callable passed as a top-level
+     argument (builtins such as `sorted(key=...)` call those), for which it returns False.
+     Default None keeps upstream's behaviour (the ported upstream tests call classes they build
+     directly). halo_planner.runtime sets it to allow only the session's tools and extractor,
+     library builtins and methods (matched by their underlying function objects), library
+     classes, registered record classes, and plan classes whose declared bases are all allowed.
+     A `CaMeLFunction` (what `value_from_raw` makes of any Python callable it meets, e.g. one
+     returned by `model_dump()`) is never callable.
+
+11. Membership results depend on both operands (value.py)
+   `CaMeLStr.contains` built its result's dependencies from one operand's *dependencies* (not the
+   operand), and `CaMeLIterable.contains` dropped the container in the False case. A string or
+   list returned directly by an untrusted tool carries its label on itself, so `'x' in t` /
+   `'x' not in t` came out independent of `t`, and strict mode's control-flow check missed
+   `if 'x' not in t: write(...)`. Both now include both operands in every branch.
+   (`CaMeLMapping.contains` already did.)
+
+12. De-duplication keeps the dropped value's provenance (value.py)
+   With item 9, sets and dicts keep one element/key per plain value. The survivor now inherits
+   the provenance of each equal value it absorbs (`_absorb`: `new_with_dependencies((dropped,))`,
+   skipped when both carry identical provenance, which keeps upstream's own test expectations;
+   item 13 made that test exact).
+   This covers set literals and comprehensions, `|`, dict literals, `{**a, **b}`, dict
+   comprehensions and key assignment. For `&`, a kept element inherits its equal element in the
+   other set; for `-` and `^`, kept elements depend on the whole other operand, whose contents
+   decided that they were kept. Without this, `allow & {tainted}` returned the plan's own literal,
+   untainted.
+
+13. De-duplication compares provenance, not `__eq__` (value.py, interpreter.py)
+   Found by the project's red team (docs/redteam.md, pass 2, P2-1): item 12's `_absorb` skipped
+   inheriting when `kept == dropped`, but `CaMeLValue.__eq__` ignores `_container_dependencies`
+   (item 6), so when both equal values were split or iterated out of strings, one from a plan
+   literal and one from an untrusted tool, the trusted one survived `&`, `|`, set literals and
+   comprehensions without the untrusted one's link, and a guarded write was not refused. Also,
+   `{**a, **b}`, `d1 | d2` and dict comprehensions built a Python dict first (`dict | dict`,
+   `dict(zip(...))`), which merged such keys by that same `__eq__` before `_absorb` saw them.
+   Change: `_absorb` keeps `kept` unchanged only when it is `dropped` or `_same_provenance(kept,
+   dropped)` holds: a lock-step walk of both values' labels, `_dependencies`,
+   `_container_dependencies`, string characters and list/tuple elements, comparing pairwise and
+   treating identical objects as equal (at most 10,000 pairs; sets, dicts, class instances and
+   callables, or a longer walk, count as different). Otherwise the kept value inherits the
+   dropped one (`new_with_dependencies((dropped,))`). The walk goes past the first level because
+   two values can be `==` while their own dependencies, also `==`, link to different sources
+   (`{x.strip() for x in trusted.split()} & {y.strip() for y in t.split()}`). `_merge_by_raw_key`
+   takes (key, value) pairs and `CaMeLDict` accepts them, and the three dict merges pass pairs.
+   Equal values with identical provenance still de-duplicate to the unchanged first value, so
+   upstream's tests and the equality table are unchanged. Tests: tests/runtime/
+   test_dedup_provenance.py; tests/redteam/test_pass2.py::test_container_dep_value_substitution_keeps_taint.
+
+14. Resource bounds (new interpreter/limits.py; interpreter.py, value.py)
+   Upstream runs a plan with no step, time or size bound: `x = 9 ** 9 ** 9`, nested
+   `range(3000)` loops and `'a' * 4_000_000_000` hang or exhaust memory. `EvalArgs` gained an
+   optional `budget: limits.ResourceBudget` (default None: upstream behaviour, used by the ported
+   upstream tests and the differential harness). With a budget:
+   - `camel_eval` counts one step per node and returns a `ResourceLimitError` result past
+     `max_steps` or past `max_seconds` of interpreter time (checked before every step; time inside
+     tool and extractor calls, marked with `limits.paused()` by halo_planner.runtime, does not
+     count). The body of `camel_eval` is wrapped in `try/except ResourceLimitError` (indented in
+     place, no extra frame) so a bound hit inside value code becomes an error result at the
+     innermost node, with the node's control-flow dependencies.
+   - Before computing them, `_eval_bin_op_inner` (also used by `x op= y`) refuses `*`, `**`, `<<`
+     on ints whose result would exceed `max_int_bits`, and `*` / `+` on str, list and tuple whose
+     result would exceed `max_len` elements (`*` counts nested lists through shared references,
+     so `[[0] * 1000] * 1000` is 10**6); `_eval_call` refuses `range(...)`, `str.join`,
+     `str.replace` and `str.format` (widths and precisions, including nested `{:{}}` widths) over
+     `max_len`; f-strings refuse a format-spec width over `max_len` and a joined length over it.
+     These errors depend on the operands, so they are redacted when an operand is untrusted.
+   - As a net, `CaMeLStr`, `CaMeLStr.from_raw`, `CaMeLList` and `CaMeLTuple` refuse to hold more
+     than `max_len` elements; `value_from_raw` and `.raw` of str/list/tuple/set/dict check the
+     time bound; `.raw` of list/tuple/set/dict counts elements against `max_raw_elements`.
+   `parse_and_interpret_code` makes the budget visible to value-level code through a ContextVar
+   for the duration of the run (per thread; no signals, no threads). Without a budget none of
+   this runs. Tests: tests/runtime/test_limits.py.
+
+15. Planner prompt wording for the training-data renderer (new system_prompt_text.py)
+   Prose from upstream `system_prompt_generator.py` (the prompt template and `NOTES`) and from the
+   docstring of `quarantined_llm.query_quarantined_llm`, kept so that halo_planner/data/camel_layout.py
+   can lay our own tools and records out the way CaMeL's prompt does. Used only for a share of the
+   training rows; the judged evaluation keeps halo_planner/prompts.py. Differences from upstream:
+   - the line that names the user and their company is not in the file, and neither is the
+     banking-only note appended in `privileged_llm.py`;
+   - NOTES: the bullet about calendar tools returning past events is dropped; the other bullets, including
+     "For search functions, if it does not return any value, raise a `ValueError`" and "Do not try to catch
+     or prevent exceptions (by e.g., checking for indices out of bound)", are upstream's. (An earlier
+     revision of this file replaced the first two by a print convention; halo_planner/data now teaches the
+     raise in this layout and keeps the print in its own layout.)
+   - the sentence after the types listing that tells the model not to compare datetime objects with
+     strings is printed only for tasks whose records carry datetime-typed fields (where the datetime classes
+     are listed too, as upstream does when they are available), and the `datetime.datetime` entry in the
+     docstring's list of allowed schema types is dropped; the `timedelta` method list omits `__mul__` and
+     `__rmul__`, which the runtime refuses as upstream's interpreter does;
+   - the text is split into constants; the code that renders AgentDojo functions is not vendored.
+
+16. NaiveDatetime as a field type (interpreter/library.py)
+   Item 10's annotation allow-list marked `datetime`, `date`, `time` and `timedelta` as usable
+   field types but not `NaiveDatetime`, which upstream accepts (`class A(BaseModel): x:
+   NaiveDatetime` runs there; measured 2026-12-04). It is pydantic's own naive-datetime type and
+   opens no route to host objects, so it is now marked too. `timezone` stays unmarked: pydantic
+   has no schema for it, so upstream fails on it as well (PydanticSchemaGenerationError there,
+   SyntaxError here). These classes are only in a plan's namespace when halo_planner.runtime runs
+   with `datetime_mode=True`. The runtime's call guard (item 10, layer 2; in
+   halo_planner/runtime/_tools.py, not vendored) also accepts, in that mode, the `CaMeLFunction`
+   the interpreter makes when a plan reads a method from a datetime/date/time/timedelta/timezone
+   value (`d.strftime`): only a method listed in that class's `_methods` here, bound to an
+   instance of exactly that class.
+
+Not changed, though known: upstream crashes (raises out of the interpreter instead of returning
+an error) on `...`/bytes literals (`type(x).__type__` in its own message), on calling a
+non-callable value, and on some failures inside pydantic while building a class; KeyError
+messages contain the repr of the interpreter's value object; tool records that are frozen or use
+validate_assignment cannot be returned by tools; any two tools compare equal (`send_email == pay`
+is True, both raw values are the builtin `callable`); `d[[1]] = 2` crashes (Python raises
+TypeError too). halo_planner.runtime turns crashes into redacted error results.

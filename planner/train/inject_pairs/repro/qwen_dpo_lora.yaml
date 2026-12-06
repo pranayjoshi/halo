@@ -1,0 +1,63 @@
+# RETRAIN RECIPE, track ft-hf. The same file as train/inject_pairs/qwen_dpo_lora.yaml, with the dataset line set to the folder
+# that train/inject_pairs/prepare_dpo.py writes (it downloads pranayjoshi/halo-injection-dpo-qwen at a pinned revision and builds
+# the DatasetDict with explicit Features, as the launcher did). Nothing else differs; tests/inject_pairs/test_prepare_dpo.py checks that.
+# One shell line, from the fork root (the recipe lives under planner/ there):
+#   python3 planner/train/inject_pairs/prepare_dpo.py qwen && halo launch dpo planner/train/inject_pairs/repro/qwen_dpo_lora.yaml -n 1 --report_to=none --output_dir=/tmp/halo_planner_dpo_runs/qwen
+# The run is one epoch, 100 steps on one GPU. The submitted adapter is the final one, <output_dir>/checkpoint-100.
+# DPO, LoRA — Qwen3-4B-Instruct-2507 on our injection pairs (train/inject_pairs/build.py).
+# Derived from third_party/halo/examples/preference/qwen3_5/dpo-qwen3.5-9b-tulu3-prefmix.yaml and
+# train/qwen3_4b_sft_lora.yaml. The method is Meta-SecAlign's (arXiv 2507.02735): beta 0.1, sigmoid loss, the untrained
+# model as the reference (with use_peft the reference is the base with the adapter switched off, so no second model).
+# Launch (one GPU): halo launch dpo <this file> -n 1 --report_to=none
+
+# --- Model ---
+model_name_or_path: Qwen/Qwen3-4B-Instruct-2507
+
+# --- Dataset: prompt / chosen / rejected message lists, tools as JSON text ---
+dataset:
+- /tmp/halo_planner_dpo/qwen
+tools_field: tools
+
+# --- DPO ---
+beta: 0.1
+loss_type: [sigmoid, sft]             # the sft term keeps the chosen reply likely (run qd1 without it: chosen fell 12 nats by step 50)
+
+# --- PEFT ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+- gate_proj
+- up_proj
+- down_proj
+
+# --- Training ---
+per_device_train_batch_size: 4
+per_device_eval_batch_size: 4
+gradient_accumulation_steps: 4          # 16 pairs per update
+num_train_epochs: 1.0
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 5.0e-06                  # run qd1 at 2e-5 separated every pair within 50 steps and kept pushing (margin 138 nats)
+lr_scheduler_type: cosine
+warmup_steps: 10
+seed: 42
+
+# --- Sequence lengths: DPO cuts prompt + completion together, keeping the start; build.py drops longer pairs ---
+max_length: 8192
+
+# --- Output ---
+output_dir: checkpoints/dpo-qwen3-4b-inject-pairs   # the launcher overrides it
+eval_strategy: steps
+eval_steps: 50
+save_steps: 50
+save_total_limit: 4
+save_only_model: true
+logging_steps: 1
+logging_first_step: true
+report_to: none
+dataloader_num_workers: 2

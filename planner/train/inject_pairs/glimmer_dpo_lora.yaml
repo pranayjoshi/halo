@@ -1,0 +1,74 @@
+# DPO, LoRA — Muse Glimmer 30B on our injection pairs (train/inject_pairs/build.py), one GPU (H200).
+# Derived from third_party/halo/examples/preference/muse_glimmer/dpo-muse-glimmer-30b-tulu3-prefmix.yaml (Halo base commit
+# 2edfc96; its model, revision, template, loss and length keys) and train/glimmer/glimmer_sft_lora.yaml (the LoRA block, the
+# dataset-column keys). Method: Meta-SecAlign's (arXiv 2507.02735): beta 0.1, sigmoid loss, the untrained model as the
+# reference. With use_peft the reference is the base with the adapter switched off (agent-docs/training-methods/preference/
+# dpo.md "Reference model"), so no second copy of the 30B weights is loaded.
+# Launched by train/glimmer/hf_train_glimmer.py --method dpo, which swaps the dataset placeholder and sets --output_dir:
+#   PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True halo launch dpo train/inject_pairs/glimmer_dpo_lora.yaml -n 1 \
+#     --report_to=none --output_dir=<dir outside the repo>
+
+# --- Model ---
+model_name_or_path: meta-models/Muse-Glimmer-30B
+model_revision: 1297fd7dfeac4598948a5d15886968435c81c2b7   # the revision every Halo Glimmer recipe pins
+use_liger_kernel: false               # the family's Liger spec fuses only the loss; the recipes turn it off
+
+# --- Dataset: prompt / chosen / rejected message lists, tools as JSON text, a reasoning_effort level per row ---
+dataset:
+- PLACEHOLDER/path/to/dataset_dir
+tools_field: tools                    # JSON text per row; Halo parses call arguments into the mapping the template needs
+reasoning_effort_field: reasoning_effort   # "low" or "high" per row, read by the pinned template below
+generate_eval_examples: false         # DPOScriptArguments: skip the eval-time generation callback (50 generations from a 30B)
+
+# --- Chat template ---
+# Halo's copy of the hub template (renders alike on any day) and the one that reads reasoning_effort. Serve the same file.
+chat_template: jinja-templates/muse-glimmer/muse-glimmer-reasoning-effort.jinja
+force_chat_template: true
+
+# --- DPO ---
+beta: 0.1
+# sigmoid + an SFT term on the chosen reply: the anchor that kept the chosen side from drifting down on Qwen (qd1 vs qd2).
+loss_type: [sigmoid, sft]
+
+# --- LoRA (same as glimmer_sft_lora.yaml) ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+# The language model's seven projections only; the optional original_attention level keeps the pattern valid under CP.
+lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(original_attention\.)?(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
+
+# --- Training ---
+# TRL concatenates chosen and rejected into one forward (halo/trainers/preference/dpo.py:100), so one micro-batch of one
+# pair is two sequences, the same token count as the SFT recipe's 2 x 6,144 packed rows. Keep the batch at 1.
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 16       # 16 pairs per update
+num_train_epochs: 1.0
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 1.0e-05                # 2e-5 over-trained Qwen within 50 updates; 5e-6 moved it slowly (dev accuracy 0.83 after 100). Checkpoints every 25 steps.
+lr_scheduler_type: cosine
+warmup_steps: 10
+seed: 42
+
+# --- Sequence length ---
+# DPO cuts prompt + completion together keeping the start, and a pair is two of them. The launcher's preflight counts the
+# pairs over this; build.py should drop them first.
+max_length: 6144
+
+# --- Output ---
+output_dir: checkpoints/dpo-muse-glimmer-30b-inject-pairs   # the launcher overrides it
+eval_strategy: steps
+eval_steps: 25                        # one eval of 150 dev pairs is about 4 min (1.6 s a pair measured)
+save_steps: 25
+save_total_limit: 5
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: none
+
+# --- Data ---
+dataloader_num_workers: 2

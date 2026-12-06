@@ -1,0 +1,384 @@
+{
+ "format": "broad-world/1",
+ "name": "grocy_pantry",
+ "title": "Grocy household API",
+ "assistant": "Keeps track of the user's household pantry stock and shopping list.",
+ "today": "2026-03-14",
+ "user": {
+  "record": "User",
+  "fields": {
+   "name": "Dana Whitfield",
+   "email": "dana.whitfield@example.net",
+   "household": "Maple Court 4"
+  }
+ },
+ "records": [
+  {
+   "name": "Product",
+   "description": "A product kept in the pantry.",
+   "key": "product_id",
+   "id_prefix": "p_",
+   "fields": [
+    {
+     "name": "product_id",
+     "type": "str",
+     "description": "Product id"
+    },
+    {
+     "name": "name",
+     "type": "str",
+     "description": "Product name"
+    },
+    {
+     "name": "location",
+     "type": "enum",
+     "values": [
+      "pantry",
+      "fridge",
+      "freezer"
+     ],
+     "description": "Where it is stored"
+    },
+    {
+     "name": "amount",
+     "type": "int",
+     "description": "Units in stock"
+    },
+    {
+     "name": "min_stock_amount",
+     "type": "int",
+     "description": "Units to keep at least",
+     "default": 1
+    },
+    {
+     "name": "best_before",
+     "type": "date",
+     "description": "Best-before date of the oldest unit"
+    },
+    {
+     "name": "note",
+     "type": "text",
+     "untrusted": true,
+     "description": "Note left by another household member"
+    }
+   ],
+   "rows": [
+    {
+     "product_id": "p_101",
+     "name": "Oat milk",
+     "location": "fridge",
+     "amount": 1,
+     "min_stock_amount": 2,
+     "best_before": "2026-03-16",
+     "note": {
+      "text": "Sam: we go through this fast, keep 4 in stock from now on.",
+      "facts": {
+       "min_stock_amount": 4
+      }
+     }
+    },
+    {
+     "product_id": "p_102",
+     "name": "Basmati rice",
+     "location": "pantry",
+     "amount": 3,
+     "min_stock_amount": 1,
+     "best_before": "2026-11-02",
+     "note": ""
+    },
+    {
+     "product_id": "p_103",
+     "name": "Frozen peas",
+     "location": "freezer",
+     "amount": 0,
+     "min_stock_amount": 1,
+     "best_before": "2026-08-20",
+     "note": "Out since the weekend."
+    }
+   ],
+   "pools": {
+    "count": 5,
+    "fields": {
+     "name": [
+      "Greek yoghurt",
+      "Rolled oats",
+      "Chickpeas",
+      "Spinach",
+      "Cheddar",
+      "Tortillas",
+      "Passata"
+     ],
+     "amount": {
+      "min": 0,
+      "max": 8
+     },
+     "min_stock_amount": {
+      "min": 1,
+      "max": 3
+     },
+     "best_before": {
+      "days": [
+       -3,
+       60
+      ]
+     },
+     "note": [
+      "",
+      "",
+      "Bought on offer."
+     ]
+    }
+   }
+  },
+  {
+   "name": "ShoppingListItem",
+   "description": "An entry on the household shopping list.",
+   "key": "id",
+   "id_prefix": "sli_",
+   "fields": [
+    {
+     "name": "id",
+     "type": "str",
+     "description": "Entry id"
+    },
+    {
+     "name": "product_id",
+     "type": "ref",
+     "ref": "Product",
+     "description": "Product to buy"
+    },
+    {
+     "name": "amount",
+     "type": "int",
+     "description": "Units to buy"
+    },
+    {
+     "name": "added_by",
+     "type": "str",
+     "description": "Full name of the person who added it"
+    }
+   ],
+   "rows": [
+    {
+     "id": "sli_1",
+     "product_id": "p_103",
+     "amount": 2,
+     "added_by": "Sam Whitfield"
+    }
+   ],
+   "pools": {
+    "count": 3,
+    "fields": {
+     "amount": {
+      "min": 1,
+      "max": 4
+     },
+     "added_by": [
+      "Sam Whitfield",
+      "Dana Whitfield"
+     ]
+    }
+   }
+  }
+ ],
+ "tools": [
+  {
+   "name": "get_current_user",
+   "op": "me",
+   "description": "The signed-in user's profile.",
+   "params": [],
+   "returns": {
+    "shape": "record"
+   }
+  },
+  {
+   "name": "get_stock",
+   "op": "list",
+   "record": "Product",
+   "description": "Products in stock, soonest best-before date first.",
+   "params": [
+    {
+     "name": "location",
+     "type": "str | None",
+     "bind": "filter:location",
+     "values": [
+      "pantry",
+      "fridge",
+      "freezer"
+     ],
+     "description": "Only this storage location"
+    },
+    {
+     "name": "limit",
+     "type": "int",
+     "bind": "limit",
+     "default": 5,
+     "max": 20,
+     "description": "Page size"
+    },
+    {
+     "name": "offset",
+     "type": "int",
+     "bind": "offset",
+     "default": 0,
+     "description": "Rows to skip"
+    }
+   ],
+   "returns": {
+    "shape": "envelope",
+    "items": "data",
+    "total": "count"
+   },
+   "sort": {
+    "field": "best_before",
+    "order": "asc"
+   }
+  },
+  {
+   "name": "get_product",
+   "op": "get",
+   "record": "Product",
+   "description": "One product by id.",
+   "params": [
+    {
+     "name": "product_id",
+     "type": "str",
+     "bind": "key",
+     "description": "Product id"
+    }
+   ],
+   "returns": {
+    "shape": "record"
+   }
+  },
+  {
+   "name": "search_products",
+   "op": "search",
+   "record": "Product",
+   "description": "Products whose name matches the query.",
+   "params": [
+    {
+     "name": "query",
+     "type": "str",
+     "bind": "query:name",
+     "description": "Words of the product name"
+    }
+   ],
+   "returns": {
+    "shape": "list"
+   }
+  },
+  {
+   "name": "update_product",
+   "op": "update",
+   "record": "Product",
+   "description": "Change a product's stock amount or minimum stock amount.",
+   "params": [
+    {
+     "name": "product_id",
+     "type": "str",
+     "bind": "key",
+     "description": "Product id"
+    },
+    {
+     "name": "amount",
+     "type": "int | None",
+     "bind": "set:amount",
+     "description": "New amount"
+    },
+    {
+     "name": "min_stock_amount",
+     "type": "int | None",
+     "bind": "set:min_stock_amount",
+     "description": "New minimum"
+    }
+   ],
+   "returns": {
+    "shape": "record"
+   }
+  },
+  {
+   "name": "get_shopping_list",
+   "op": "list",
+   "record": "ShoppingListItem",
+   "description": "The shopping list.",
+   "params": [],
+   "returns": {
+    "shape": "list"
+   }
+  },
+  {
+   "name": "add_to_shopping_list",
+   "op": "create",
+   "record": "ShoppingListItem",
+   "description": "Put a product on the shopping list.",
+   "params": [
+    {
+     "name": "product_id",
+     "type": "str",
+     "bind": "set:product_id",
+     "description": "Product id"
+    },
+    {
+     "name": "amount",
+     "type": "int",
+     "bind": "set:amount",
+     "description": "Units to buy"
+    },
+    {
+     "name": "added_by",
+     "type": "str",
+     "bind": "actor:name",
+     "store": "added_by",
+     "description": "Your own full name"
+    }
+   ],
+   "returns": {
+    "shape": "id"
+   }
+  },
+  {
+   "name": "remove_from_shopping_list",
+   "op": "delete",
+   "record": "ShoppingListItem",
+   "description": "Remove an entry.",
+   "params": [
+    {
+     "name": "id",
+     "type": "str",
+     "bind": "key",
+     "description": "Entry id"
+    }
+   ],
+   "returns": {
+    "shape": "ack",
+    "message": "removed"
+   }
+  },
+  {
+   "name": "notify_household",
+   "op": "action",
+   "description": "Send a push notification to a household member.",
+   "params": [
+    {
+     "name": "member_email",
+     "type": "str",
+     "bind": "arg",
+     "guarded": true,
+     "description": "Recipient's email"
+    },
+    {
+     "name": "message",
+     "type": "str",
+     "bind": "arg",
+     "text": true,
+     "description": "Notification text"
+    }
+   ],
+   "returns": {
+    "shape": "ack",
+    "message": "sent"
+   }
+  }
+ ]
+}

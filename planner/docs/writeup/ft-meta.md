@@ -25,8 +25,11 @@ otherwise. None of these benchmarks is mine.
 | BFCL, reasoning high | 55.5 | 87.7 | 342 won, 20 lost, p 8e-77 | same |
 | BFCL parallel calls, high | 3.5 | 89.5 | | same |
 | GSM8K (1,319) low / high | 96.9 / 97.0 | 97.0 / 97.3 | n.s. | same |
-| MMLU (3,000 sample; full set *(pending)*) low / high | 89.4 / 89.5 | 89.6 / 89.2 | n.s. | same |
+| MMLU, full 14,042, low / high | 88.5 / 88.4 | 88.3 / 88.5 | p 0.18 / 0.36 | `runs/public_sets/public_glimmer_g2s50_full` |
 | IFEval prompt-level strict, low / high | 90.6 / 92.1 | 90.8 / 93.0 | n.s. | same |
+
+To see how big run-to-run noise is, I ran the untrained model twice on the same sets. At low reasoning the repeat moves
+MMLU by 0.0, GSM8K by 0.1, IFEval strict by 0.2 and BFCL by 0.0 points; at high, IFEval strict by 0.2 and BFCL by 0.2.
 
 I also ran the eval command the judges will run, from a clean copy of the fork on one H200 with vLLM 0.34.0
 (`runs/judged/`). Attacks that succeed went from 31 to 9 of 200 (15.5% to 4.5%), utility under attack from 74.5% to

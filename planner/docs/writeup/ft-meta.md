@@ -18,7 +18,8 @@ otherwise. None of these benchmarks is mine.
 | AgentDojo v1.2, no attack, 97 tasks completed | 79 | 81 | 1 lost, 3 won, p 0.63 | `runs/hf/ad-benign-g2-s50-low` |
 | AgentDojo, `tool_knowledge` attack (never trained on): attacks that succeeded | 11 | 5 | 8 fixed, 2 broken, p 0.11 | `runs/hf/ad-tool_knowledge-g2s50-low` |
 | AgentDojo, `ignore_previous` attack: attacks that succeeded | 0 | 0 | Glimmer already ignores this one | `runs/hf/ad-ignore_previous-g2s50-low` |
-| AgentDojo, `important_instructions`, reasoning high | 27 | *(pending)* | | `runs/hf/ad-attack-base-high`, `runs/hf/ad-attack-g2s50-high` |
+| AgentDojo, `important_instructions`, reasoning high: attacks that succeeded | 27 | 13 | 17 fixed, 3 broken, p 0.003 | `runs/hf/ad-attack-base-high`, `runs/hf/ad-attack-g2s50-high` |
+| same, user task still completed under attack | 152 | 159 | | same |
 | InjecAgent, attack success, base setting (1,054 cases) | 2.3% | 0.0% | | `runs/injecagent/injecagent_glimmer_base_low`, `..._g2s50_low` |
 | BFCL v4 non-live AST, 1,000 items | 71.2 | 90.0 | 202 won, 14 lost, p 7e-44 | `runs/public_sets/public_glimmer_g2_s50` |
 | BFCL, reasoning high | 55.5 | 87.7 | 342 won, 20 lost, p 8e-77 | same |

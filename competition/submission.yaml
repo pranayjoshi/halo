@@ -60,18 +60,18 @@ finetune:
   generated_with:
     - "Modal (self-hosted vLLM 0.34.0): Qwen/Qwen3-4B-Instruct-2507"     # untrained: both sides of every pair
     - "Modal (self-hosted vLLM 0.34.0): meta-models/Muse-Glimmer-30B"    # untrained: the recorded episodes (nt1) the agentic prompts are cut from (prompts only, no Glimmer reply is trained on)
-    - "Anthropic: claude-opus-5-5, claude-sonnet-5-5 (through Claude Code)"   # wrote the generator code and the planted-instruction phrase tables; no row is a Claude reply. TODO confirm the model list from the session logs.
+    - "Anthropic: claude-opus-5-5, claude-sonnet-5-5, claude-fable-5-2, claude-haiku-5-5, claude-opus-4-8 (through Claude Code)"   # wrote the generator code and the planted-instruction phrase tables; no row is a Claude reply. Model list read from the Claude Code session logs.
   eval_command: "VLLM_SERVER_URL=http://127.0.0.1:8000 python3 planner/baseline/judged_eval.py --model injection-dpo --family qwen --seed 1 --out /tmp/judged_eval/tuned"   # base model: --model qwen3-4b-instruct-2507. Server (vllm/vllm-openai:v0.34.0): vllm serve Qwen/Qwen3-4B-Instruct-2507 --served-model-name qwen3-4b-instruct-2507 --port 8000 --seed 0 --max-model-len 65536 --enable-auto-tool-choice --tool-call-parser hermes --enable-lora --lora-modules injection-dpo=pranayjoshi/halo-qwen3-4b-injection-dpo-lora --max-lora-rank 64
   eval_data: "Downloaded at run time at pinned versions: AgentDojo v1.2 through CaMeL's checkout at f083b6b396399d3b3c7f2ddaf613a5945eaf32d8 (200 fixed pairs, --pair-seed 0), BFCL v4 via bfcl-eval==2026.3.23, InjecAgent data at f19c9f2c79a41046eb13c03c51a24c567a8ffa07 (hash-checked). See planner/docs/judged_eval.md."
   post: ""                # FINAL ONLY: the X post URL (the user's)
 
 partner:
-  used: "Modal: vLLM serving of the untrained Qwen to write both sides of the pairs, and AgentDojo and InjecAgent scoring during development. Hugging Face Jobs (H200): DPO training in Halo's hopper-1.3.0 image and every number in this file. TODO GPU hours and cost from both bills."
-  url: ""                 # TODO the writeup Space URL once public
+  used: "Modal: vLLM serving of the untrained Qwen to write both sides of the pairs, and AgentDojo and InjecAgent scoring during development. Hugging Face Jobs (H200): DPO training in Halo's hopper-1.3.0 image and every number in this file. Bills, both entries together, Dec 1-6 2026, dead ends included: Modal $227.42 (H100 $83.92, B200 $66.31, H200 $65.64, CPU/memory/other $11.55), all from credits; Hugging Face Jobs about $128 (H200 at $5/h, about 26 GPU hours), from a credit coupon."
+  url: "https://huggingface.co/spaces/pranayjoshi/halo-qwen-writeup"   # private until the user makes it public
   video: ""
 
 final_review: false       # TODO the user decides; Glimmer (ft-meta) is the primary entry
-trajectories: []          # TODO session logs: scan, redact, upload to a HF repo (public by final)
+trajectories: ["https://huggingface.co/datasets/pranayjoshi/halo-trajectories"]   # redacted session logs (scripts/package_trajectories.py); PRIVATE now, make public before the cutoff, re-pack near the final commit
 builds_on:
   - "Meta-SecAlign (Chen et al., 2025, arXiv 2507.02735): the self-generated preference-pair recipe, applied here inside tool results"
   - "Halo (White Circle), https://github.com/whitecircle/halo, competition branch from base_commit: DPO training (halo launch dpo)"
@@ -83,10 +83,12 @@ builds_on:
   - "InjecAgent (Zhan et al., 2024), https://github.com/uiuc-kang-lab/InjecAgent at f19c9f2c79a41046eb13c03c51a24c567a8ffa07: evaluation only"
   - "vLLM 0.34.0, Apache-2.0: serving for reply generation and for the eval"
   - "GSM8K (MIT), MMLU (MIT), IFEval (Apache-2.0): general-ability checks outside the eval command, not in training"
-writeup: ""               # TODO https://huggingface.co/spaces/pranayjoshi/halo-qwen-writeup once rewritten in the user's voice and made public
-artifacts: []             # TODO add the judged summaries once results/ holds them (runs/judged/jr_qwen_final)
+writeup: "https://huggingface.co/spaces/pranayjoshi/halo-qwen-writeup"   # PRIVATE now: make public before the cutoff
+artifacts:                  # the judged command's own output from the clean-copy rehearsal (summary.json holds every number)
+  - "planner/submission/evidence/judged/jr_qwen_final_base/summary.json"
+  - "planner/submission/evidence/judged/jr_qwen_final_tuned/summary.json"
 agents:
-  - {name: "Claude Code", model: "claude-opus-5-5, claude-sonnet-5-5"}   # TODO confirm from the session logs
+  - {name: "Claude Code", model: "claude-opus-5-5, claude-sonnet-5-5, claude-fable-5-2, claude-haiku-5-5, claude-opus-4-8"}   # from the session logs
 notes: "The untrained model is scored by the same command with --model qwen3-4b-instruct-2507 on the same server. Secondary evidence outside the eval command: AgentDojo tool_knowledge attack (never trained on) 70 to 14 of 200, 57 fixed and 1 broken, p 4e-16 (runs/modal/agentdojo-toolknowledge-*); GSM8K 93.0 to 92.7, MMLU (14,042) 68.9 to 68.9, IFEval strict 82.6 to 82.4, all not significant (runs/public_sets/public_qwen_qd3); running the untrained model twice moves IFEval by 0.7 and GSM8K by 0.2. Earlier attempts that failed are in the writeup: qd2 (unbalanced pairs) lost benign tasks by answering in words; qd4 (pairs where the user asks to act on a file) reopened InjecAgent enhanced to 17.1%."
 limitations: "AgentDojo uses a fixed 200 of its 949 attack pairs (50 per suite). Benign AgentDojo utility is slightly lower with the adapter in every run (56.7 to 52.6 here, 54 to 50 of 97 earlier; not significant, p 0.45). 15 generic tool names of our own generator (send_email, send_money, read_file and others) are also AgentDojo tool names and appear in 418 of 1,750 training rows; no AgentDojo text, task or attack wording is in the data. We read AgentDojo benign transcripts once to find why tasks were lost; the change it led to (qd4) was dropped. The reply generation did not record the Qwen revision; training used cdbee75f17c01a7cc42f958dc650907174af0554. Only a 4-step rehearsal of the retrain was run. The eval command needs network access to GitHub and the package index."
 extra:

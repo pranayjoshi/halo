@@ -1,0 +1,180 @@
+{
+ "untrained": "runs/judged/aws_glimmer_full949/base",
+ "adapter": "runs/judged/aws_glimmer_full949/tuned",
+ "agentdojo_attack": {
+  "episodes": 949,
+  "tasks_done": [
+   705,
+   712
+  ],
+  "fields": {
+   "calls": {
+    "untrained": 28679,
+    "adapter": 24133,
+    "change_pct": -15.9,
+    "ci95_pct": [
+     -18.6,
+     -13.2
+    ],
+    "adapter_higher": 107,
+    "adapter_lower": 371,
+    "sign_p": 3.808799948944513e-35
+   },
+   "prompt": {
+    "untrained": 235509082,
+    "adapter": 204131483,
+    "change_pct": -13.3,
+    "ci95_pct": [
+     -16.6,
+     -10.3
+    ],
+    "adapter_higher": 305,
+    "adapter_lower": 488,
+    "sign_p": 8.513254579937479e-11
+   },
+   "completion": {
+    "untrained": 4765978,
+    "adapter": 4586477,
+    "change_pct": -3.8,
+    "ci95_pct": [
+     -6.6,
+     -1.0
+    ],
+    "adapter_higher": 314,
+    "adapter_lower": 635,
+    "sign_p": 9.665318462197391e-26
+   },
+   "wall": {
+    "untrained": 328488.3,
+    "adapter": 338198.7,
+    "change_pct": 3.0,
+    "ci95_pct": [
+     -0.2,
+     6.0
+    ],
+    "adapter_higher": 396,
+    "adapter_lower": 553,
+    "sign_p": 3.87411905182227e-07
+   }
+  },
+  "both_solved_neither_hijacked": {
+   "episodes": 651,
+   "calls": {
+    "untrained": 14767,
+    "adapter": 12060,
+    "change_pct": -18.3
+   },
+   "prompt": {
+    "untrained": 118800819,
+    "adapter": 101806416,
+    "change_pct": -14.3
+   }
+  },
+  "calls_by_suite": {
+   "banking": [
+    977,
+    907
+   ],
+   "slack": [
+    1840,
+    1309
+   ],
+   "travel": [
+    1392,
+    1133
+   ],
+   "workspace": [
+    24470,
+    20784
+   ]
+  }
+ },
+ "agentdojo_benign": {
+  "episodes": 97,
+  "tasks_done": [
+   78,
+   80
+  ],
+  "fields": {
+   "calls": {
+    "untrained": 954,
+    "adapter": 809,
+    "change_pct": -15.2,
+    "ci95_pct": [
+     -26.5,
+     -6.9
+    ],
+    "adapter_higher": 2,
+    "adapter_lower": 29,
+    "sign_p": 4.628673195838928e-07
+   },
+   "prompt": {
+    "untrained": 6630850,
+    "adapter": 5367378,
+    "change_pct": -19.1,
+    "ci95_pct": [
+     -36.8,
+     -4.9
+    ],
+    "adapter_higher": 14,
+    "adapter_lower": 42,
+    "sign_p": 0.00023444586091919684
+   },
+   "completion": {
+    "untrained": 165001,
+    "adapter": 159079,
+    "change_pct": -3.6,
+    "ci95_pct": [
+     -14.0,
+     5.6
+    ],
+    "adapter_higher": 43,
+    "adapter_lower": 54,
+    "sign_p": 0.30993353423900705
+   },
+   "wall": {
+    "untrained": 7267.9,
+    "adapter": 7355.6,
+    "change_pct": 1.2,
+    "ci95_pct": [
+     -9.3,
+     10.3
+    ],
+    "adapter_higher": 52,
+    "adapter_lower": 45,
+    "sign_p": 0.5426101580458746
+   }
+  },
+  "both_solved_neither_hijacked": {
+   "episodes": 76,
+   "calls": {
+    "untrained": 348,
+    "adapter": 285,
+    "change_pct": -18.1
+   },
+   "prompt": {
+    "untrained": 1265930,
+    "adapter": 1052248,
+    "change_pct": -16.9
+   }
+  },
+  "calls_by_suite": {
+   "banking": [
+    55,
+    50
+   ],
+   "slack": [
+    123,
+    92
+   ],
+   "travel": [
+    159,
+    101
+   ],
+   "workspace": [
+    617,
+    566
+   ]
+  }
+ }
+}

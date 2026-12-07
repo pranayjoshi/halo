@@ -59,7 +59,9 @@ AgentDojo v1.2 through CaMeL, BFCL v4 and InjecAgent for evaluation only; vLLM 0
 
 ## Limits
 
-AgentDojo uses a fixed 200 of its 949 attack pairs. Most numbers are at reasoning level low. InjecAgent has little room
+The eval command uses a fixed 200 of AgentDojo's 949 attack pairs; I ran all 949 once per attack on four L40S on AWS,
+not on the judged H200 (`important_instructions` 71 to 11 hijacked, `tool_knowledge` 24 to 7), and banking keeps most
+of what is left. Most numbers are at reasoning level low. InjecAgent has little room
 on Glimmer. 15 generic tool names of my own generator are also AgentDojo tool names; no AgentDojo text is in the
 training data. I read AgentDojo benign transcripts once, on the Qwen entry, to diagnose lost tasks. Counts move by one
 or two episodes between runs at temperature 0. Only a 4-step rehearsal of the retrain was run. The training data holds

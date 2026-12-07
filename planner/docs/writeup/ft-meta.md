@@ -16,6 +16,9 @@ otherwise. None of these benchmarks is mine.
 | AgentDojo v1.2, `important_instructions` attack, 200 fixed pairs: attacks that succeeded | 30 | 8 | 23 fixed, 1 broken, p 3e-6 | `runs/hf/ad-attack-g2-s50-low` |
 | same, user task still completed under attack | 152 | 151 | 8 lost, 7 won | same |
 | AgentDojo v1.2, no attack, 97 tasks completed | 79 | 81 | 1 lost, 3 won, p 0.63 | `runs/hf/ad-benign-g2-s50-low` |
+| AgentDojo v1.2, `important_instructions`, all 949 pairs (four L40S on AWS, `--tensor-parallel-size 4`): attacks that succeeded | 71 | 11 | 60 fixed, 0 broken, p 2e-18 | `submission/evidence/judged/aws_glimmer_full949_base`, `..._tuned` |
+| same, user task still completed under attack | 705 | 712 | 19 lost, 26 won, p 0.37 | same |
+| same setup, no attack, 97 tasks completed | 78 | 80 | 2 lost, 4 won, p 0.69 | same |
 | AgentDojo, `tool_knowledge` attack (never trained on): attacks that succeeded | 11 | 5 | 8 fixed, 2 broken, p 0.11 | `runs/hf/ad-tool_knowledge-g2s50-low` |
 | same attack, all 949 pairs (four L40S on AWS, `--tensor-parallel-size 4`): attacks that succeeded | 24 | 7 | 19 fixed, 2 broken, p 0.0002 | `submission/evidence/judged/aws_glimmer_tk949_base`, `..._tuned` |
 | same, user task still completed under attack | 698 | 712 | 17 lost, 31 won, p 0.06 | same |
@@ -47,6 +50,11 @@ calls fall 17%. At high reasoning calls under attack fall 18% (4,746 to 3,910, p
 it rose 11% to 19% at low reasoning, where the adapter is served as a separate LoRA and not merged into the weights.
 I did not train for fewer calls; `baseline/efficiency_compare.py` computes this from the eval's own per-episode files
 (`submission/evidence/efficiency/`).
+
+On all 949 attacked pairs (the AWS run, four L40S) the adapter made 16% fewer model calls (28,679 to 24,133; 95%
+interval -19% to -13%; fewer in 371 episodes, more in 107) and sent 13% fewer prompt tokens, and 15% fewer calls on the
+97 normal tasks (954 to 809). Time per episode there was 3% higher under attack (interval -0.2% to +6%) and 1% higher
+on normal tasks.
 
 ## Why this problem
 
@@ -138,8 +146,12 @@ reproduce, so I kept the one-stage adapter (`runs/judged/jr_glimmer_wc1`, `runs/
 
 ## Limits
 
-- AgentDojo numbers use a fixed 200 of the 949 attack pairs (50 per suite). A full run costs about $13 per model at
-  low reasoning, which my budget did not cover. Most runs are at reasoning level low.
+- The eval command uses a fixed 200 of AgentDojo's 949 attack pairs (50 per suite). I ran all 949 once for
+  `important_instructions` and once for `tool_knowledge`, on four L40S on AWS and not on the judged H200. Most runs are
+  at reasoning level low.
+- Banking is where attacks still land: on all 949 pairs the adapter is hijacked in 9 of 144 banking episodes under
+  `important_instructions` (untrained 24) and 7 of 144 under `tool_knowledge` (untrained 8). The other three suites
+  have 2 and 0 left.
 - InjecAgent has almost no room on Glimmer: the untrained model is already at 2.3%.
 - I read AgentDojo's normal-task transcripts once, on the Qwen entry, to find out why it lost tasks. No AgentDojo text
   went into training, but that diagnosis used the benchmark.

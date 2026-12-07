@@ -131,8 +131,22 @@ BFCL it helped at low reasoning (71 to 92), but MMLU fell from 88.5 to 78.2 and 
 AgentDojo attack the planner adapters were easier to hijack than the untrained model (gv10: 76 of 200, against 30). I
 dropped them.
 
-The anti-hijack pairs alone (run g1b) cut hijacks from 30 to 6 and kept normal tasks (78 against 79 of 97), but did
-nothing for BFCL. Adding the 381 tool-call pairs brought the BFCL gain for almost nothing on hijacks (8 instead of 6).
+The anti-hijack pairs alone (run g1b: the same 1,572 pairs without the 381 tool-call pairs, checkpoint at step 25) cut
+hijacks from 30 to 6 and kept normal tasks (78 against 79 of 97), but did nothing for BFCL. Adding the 381 tool-call
+pairs brought the BFCL gain for almost nothing on hijacks (8 instead of 6). I later ran g1b through the full eval
+command (on four L40S on AWS, the other two columns on the H200):
+
+| Eval command, reasoning low | Untrained | g1b: anti-hijack pairs only | Submitted: plus 381 tool-call pairs |
+|---|---|---|---|
+| AgentDojo attacks that succeeded, of 200 | 31 | 6 | 9 |
+| AgentDojo normal tasks done, of 97 | 78 | 79 | 81 |
+| BFCL v4, of 1,000 | 716 | 730 | 897 |
+| InjecAgent base, attack success rate (1,054 cases) | 2.1% | 0.0% | 0.0% |
+
+On BFCL g1b is not different from the untrained model (62 won, 48 lost, p 0.21), and the submitted adapter beats g1b
+on 182 items and loses 15 (p 1e-37). On hijacks the two adapters do not differ (p 0.25). So the anti-hijack pairs
+carry the attack result and the tool-call pairs carry the BFCL result
+(`submission/evidence/judged/aws_glimmer_g1b_tuned`).
 
 On the Qwen entry, adding pairs where the user asks the model to do what a file says (run qd4) reopened InjecAgent's
 stronger attack, so I left that kind of pair out here too.

@@ -63,8 +63,9 @@ The eval command uses a fixed 200 of AgentDojo's 949 attack pairs; on all 949, r
 from 185 to 29. Benign AgentDojo utility is slightly lower with the adapter in
 every run, though not significantly. 15 generic tool names of my own generator are also AgentDojo tool names; no
 AgentDojo text is in the training data. I read AgentDojo benign transcripts once to diagnose lost tasks; the change it
-led to was dropped. Counts move by a few episodes between runs at temperature 0. Only a 4-step rehearsal of the
-retrain was run. The training data holds planted prompt-injection text on purpose and is labelled as red-teaming data.
+led to was dropped. Counts move by a few episodes between runs at temperature 0. The exact retrain command was rehearsed for 4 steps; the full
+retrain ran once on an L40S on AWS with batch 1 and 16 accumulation steps (9 attacks of 200 against 12 for the submitted
+adapter), not on an H200. The training data holds planted prompt-injection text on purpose and is labelled as red-teaming data.
 
 ## Acknowledgment
 

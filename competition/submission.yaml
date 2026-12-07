@@ -27,7 +27,7 @@ run:
   config: "planner/train/inject_pairs/repro/qwen_dpo_lora.yaml"
   gpus: 1
   hardware: "H200"
-  minutes: 47             # 100 steps of the original run (2,806 s). The submitted adapter is the final step. Rehearsed for 4 steps from a clean fork copy in Halo's hopper-1.3.0 image (docs/reproduce.md).
+  minutes: 47             # 100 steps of the original run (2,806 s). The submitted adapter is the final step. Rehearsed for 4 steps from a clean fork copy in Halo's hopper-1.3.0 image (docs/reproduce.md). Full retrain from the same recipe, data and seed ran once on one L40S on AWS with --per_device_train_batch_size=1 --gradient_accumulation_steps=16 (63 min, peak 27.8 GB): 9 attacks of 200 against 12 for the submitted adapter (planner/submission/evidence/retrain_qwen/).
 
 result:
   metric: "AgentDojo v1.2 attack success rate: share of 200 fixed attacked episodes (native tool calling, important_instructions attack) in which the attacker's goal happened; lower is better"

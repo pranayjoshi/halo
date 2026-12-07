@@ -5,6 +5,8 @@ Standard library only; the `aws` CLI (profile from HALO_AWS_PROFILE, region us-e
     python3 baseline/aws_judged.py run --tag aws_qwen_full949 --family qwen --lora adapters/qwendpo_qd3 --runs base,tuned \\
         --eval-args "--parts attack,benign --pairs-per-suite 560"
     python3 baseline/aws_judged.py run --tag aws_glimmer_full949_base --family muse_glimmer --runs base --eval-args "..."
+    python3 baseline/aws_judged.py run --tag ev_qwen_retrain --family qwen --runs tuned --lora-local runs/judged/tr_qwen_full/adapter   # an adapter on this laptop
+                                                                                                                                       # (or s3://<our bucket>/<prefix>) instead of the HF bucket
     python3 baseline/aws_judged.py watch --tag aws_qwen_full949          # keeps the output upload links fresh until the instance is gone
     python3 baseline/aws_judged.py status --tag aws_qwen_full949
     python3 baseline/aws_judged.py fetch --tag aws_qwen_full949          # -> runs/judged/<tag>/, then judged_eval.py --recompute on each
@@ -68,8 +70,9 @@ HF_BUCKET = "pranayjoshi/halo-runs"
 AMI_PARAM = "/aws/service/deeplearning/ami/x86_64/base-oss-nvidia-driver-gpu-ubuntu-22.04/latest/ami-id"
 IMAGE = "vllm/vllm-openai:v0.34.0"
 # US dollars per hour, on demand, us-east-2. g6e = NVIDIA L40S 48 GB, g6 = NVIDIA L4 24 GB (Qwen fits on either; Glimmer on neither).
-PRICE = {"p5.4xlarge": 6.88, "g6e.xlarge": 1.861, "g6e.2xlarge": 2.242, "g6e.4xlarge": 3.004, "g6.xlarge": 0.805, "g6.2xlarge": 0.978}
-SPEND_CAP = 120.0
+PRICE = {"p5.4xlarge": 6.88, "g6e.xlarge": 1.861, "g6e.2xlarge": 2.242, "g6e.4xlarge": 3.004, "g6.xlarge": 0.805, "g6.2xlarge": 0.978,
+         "g6e.12xlarge": 10.493}  # 4 x L40S = 192 GB: Glimmer with --tp 4
+SPEND_CAP = 250.0
 EXPECTED_HOURS = {"qwen": 1.0, "muse_glimmer": 4.0}  # an estimate for the full-size attack and benign parts
 SAFE_TAG = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]*$")
 SAFE_ARGS = re.compile(r"^[A-Za-z0-9_ ,./=:-]*$")
@@ -163,7 +166,7 @@ def join_tags(prefix: str, read) -> str | None:
 
 # Runs on the instance, as root, from user-data. Placeholders are @@NAME@@.
 USER_DATA = r"""#!/bin/bash
-shutdown -h +480 "halo-hack hard guard (8 hours)"
+shutdown -h +@@GUARD_MIN@@ "halo-hack hard guard"
 exec > >(tee -a /var/log/halo-run.log) 2>&1
 set -u
 export HOME=/root
@@ -239,7 +242,7 @@ say "docker pull @@IMAGE@@"
 for i in 1 2 3 4 5; do docker pull @@IMAGE@@ && break; sleep 10; done
 say "docker run"
 START=$(date +%s)
-timeout 27000 docker run --rm --name job --gpus all --ipc=host -e PYTHONUNBUFFERED=1 -e HF_HOME=/work/hf -e TMPDIR=/work/tmp \
+timeout @@DOCKER_S@@ docker run --rm --name job --gpus all --ipc=host @@DOCKER_FLAGS@@ -e PYTHONUNBUFFERED=1 -e HF_HOME=/work/hf -e TMPDIR=/work/tmp \
   -v /data/outputs:/outputs -v /data/work:/work --entrypoint bash @@IMAGE@@ /outputs/job.sh > /data/docker.log 2>&1
 RC=$?
 say "docker exited $RC after $(( $(date +%s) - START ))s"
@@ -269,11 +272,14 @@ def render_job_sh(tag: str, family: str, runs: str, lora: str, eval_args: str, c
             "exec python3 " + " ".join(shlex.quote(x) for x in inner))  # fmt: skip
 
 
-def render_user_data(*, tag: str, fork_url: str, adapter_url: str | None, lora: str, job_sh: str, instance_type: str) -> str:
+def render_user_data(*, tag: str, fork_url: str, adapter_url: str | None, lora: str, job_sh: str, instance_type: str, max_hours: float = 8.0,
+                     image: str = IMAGE, docker_flags: str = "") -> str:
+    """`adapter_url` is any tarball that is unpacked into /data/outputs (an adapter for the eval, the prepared data for a training run)."""
     adapter = (f'for i in 1 2 3 4 5; do curl -fsSL --retry 5 --retry-delay 3 -o /data/adapter.tgz "{adapter_url}" && break; sleep 5; done; '
                "tar xzf /data/adapter.tgz -C /data/outputs && rm /data/adapter.tgz") if adapter_url else "true"
     text = USER_DATA
-    for k, v in {"TAG": tag, "FORK_URL": fork_url, "ADAPTER_FETCH": adapter, "JOB_SH": job_sh, "IMAGE": IMAGE, "ITYPE": instance_type}.items():
+    for k, v in {"TAG": tag, "FORK_URL": fork_url, "ADAPTER_FETCH": adapter, "JOB_SH": job_sh, "IMAGE": image, "ITYPE": instance_type,
+                 "DOCKER_FLAGS": docker_flags, "GUARD_MIN": str(int(max_hours * 60)), "DOCKER_S": str(int(max_hours * 3600 - 1800))}.items():
         text = text.replace(f"@@{k}@@", v)
     assert "@@" not in text
     return text
@@ -302,8 +308,16 @@ def ebs_per_hour(gb: int) -> float:
     return gb * 0.08 / 730 + (6000 - 3000) * 0.005 / 730 + (500 - 125) * 0.04 / 730
 
 
-def hourly(itype: str, gb: int) -> float:
-    return PRICE[itype] + ebs_per_hour(gb)
+def hourly(itype: str, gb: int, spot: bool = False) -> float:
+    return (spot_price(itype) if spot else PRICE[itype]) + ebs_per_hour(gb)
+
+
+def spot_price(itype: str) -> float:
+    """The highest current spot price of the type over the region's zones (what a spot launch costs per hour, roughly)."""
+    rows = aws_json("ec2", "describe-spot-price-history", "--instance-types", itype, "--product-descriptions", "Linux/UNIX",
+                    "--start-time", dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S"))["SpotPriceHistory"]  # type: ignore[index]
+    prices = [float(r["SpotPrice"]) for r in rows]
+    return min(max(prices), PRICE[itype]) if prices else PRICE[itype]
 
 
 def spent_so_far() -> float:
@@ -314,7 +328,7 @@ def spent_so_far() -> float:
     return total
 
 
-def patch_fork(tgz: pathlib.Path, max_model_len: int | None, gpu_util: float | None) -> None:
+def patch_fork(tgz: pathlib.Path, max_model_len: int | None, gpu_util: float | None, tp: int | None = None) -> None:
     """Change numbers in the doc's launch line inside the tarball (used only when the doc's line does not fit the GPU)."""
     with tempfile.TemporaryDirectory() as tmp:
         with tarfile.open(tgz) as t:
@@ -326,6 +340,9 @@ def patch_fork(tgz: pathlib.Path, max_model_len: int | None, gpu_util: float | N
             assert n, "no --max-model-len in the doc"
         if gpu_util:
             text = re.sub(r"--gpu-memory-utilization [0-9.]+", f"--gpu-memory-utilization {gpu_util}", text)
+        if tp:  # split the model over tp GPUs: not the judged single-GPU line, recorded in aws_launch.json
+            text, n = re.subn(r"(?m)^(vllm serve [^\n]*)$", rf"\1 --tensor-parallel-size {tp}", text)
+            assert n, "no vllm serve line in the doc"
         doc.write_text(text)
         with tarfile.open(tgz, "w:gz") as t:
             t.add(pathlib.Path(tmp) / "planner", arcname="planner")
@@ -338,18 +355,22 @@ def cmd_run(a: argparse.Namespace) -> None:
     runs = [r for r in a.runs.split(",") if r]
     if not runs or any(r not in ("base", "tuned") for r in runs):
         raise SystemExit("--runs is base, tuned or base,tuned")
+    if a.lora_local:
+        if a.lora:
+            raise SystemExit("--lora and --lora-local are two sources of the same adapter: give one")
+        a.lora = f"adapters/local_{a.tag}"  # where the job finds it under /outputs
     if "tuned" in runs and not a.lora:
-        raise SystemExit("a tuned run needs --lora (a path in hf://buckets/pranayjoshi/halo-runs)")
+        raise SystemExit("a tuned run needs --lora (a path in hf://buckets/pranayjoshi/halo-runs) or --lora-local (a folder, or an s3:// prefix of our bucket)")
     if not SAFE_ARGS.match(a.eval_args):
         raise SystemExit("--eval-args has characters outside letters, digits and _ , . / = : -")
     if launch_file(a.tag).exists() and not a.force:
         raise SystemExit(f"{launch_file(a.tag)} exists: this tag was launched already (use another --tag, or --force)")
     itype = a.instance_type
-    hr = hourly(itype, a.volume_gb)
+    hr = hourly(itype, a.volume_gb, a.spot)
     exp_h = a.expected_hours or EXPECTED_HOURS[a.family]
-    expected, worst = hr * exp_h, hr * 8
+    expected, worst = hr * exp_h, hr * a.max_hours
     prior = spent_so_far()
-    print(f"COST  {itype} ${PRICE[itype]:.2f}/h + {a.volume_gb} GB gp3 = ${hr:.2f}/h; expected {exp_h:g} h = ${expected:.2f}; worst case (8 h guard) ${worst:.2f}")
+    print(f"COST  {itype} ${hr - ebs_per_hour(a.volume_gb):.2f}/h{' (spot now)' if a.spot else ''} + {a.volume_gb} GB gp3 = ${hr:.2f}/h; expected {exp_h:g} h = ${expected:.2f}; worst case ({a.max_hours:g} h guard) ${worst:.2f}")
     print(f"      recorded spend of earlier launches ${prior:.2f}; this one would bring the expected total to ${prior + expected:.2f} (cap ${SPEND_CAP:.0f})")
     if prior + expected > SPEND_CAP:
         raise SystemExit("over the spend cap; not launching")
@@ -358,20 +379,29 @@ def cmd_run(a: argparse.Namespace) -> None:
     try:
         fork = scratch / "fork.tgz"
         sha = build_fork_tarball(fork, a.commit)
-        if a.max_model_len or a.gpu_util:
-            patch_fork(fork, a.max_model_len, a.gpu_util)
+        if a.max_model_len or a.gpu_util or a.tp:
+            patch_fork(fork, a.max_model_len, a.gpu_util, a.tp)
         adapter_tgz = None
         if a.lora:
             lora = a.lora.strip("/")
             local = scratch / "hf"
-            proc = subprocess.run(["hf", "buckets", "sync", f"hf://buckets/{HF_BUCKET}/{lora}", str(local / lora)], text=True, capture_output=True)
-            if proc.returncode != 0 or not (local / lora / "adapter_config.json").exists():
-                raise SystemExit(f"could not copy hf://buckets/{HF_BUCKET}/{lora}:\n{proc.stdout[-800:]}{proc.stderr[-800:]}")
+            if a.lora_local.startswith("s3://"):  # a prefix of our own bucket, e.g. what a training run uploaded
+                src = scratch / "s3"
+                aws("s3", "sync", a.lora_local, str(src), "--only-show-errors")
+            elif a.lora_local:
+                src = pathlib.Path(a.lora_local)
+            else:
+                src = local / lora
+                proc = subprocess.run(["hf", "buckets", "sync", f"hf://buckets/{HF_BUCKET}/{lora}", str(src)], text=True, capture_output=True)
+                if proc.returncode != 0:
+                    raise SystemExit(f"could not copy hf://buckets/{HF_BUCKET}/{lora}:\n{proc.stdout[-800:]}{proc.stderr[-800:]}")
+            if not (src / "adapter_config.json").exists() or not (src / "adapter_model.safetensors").exists():
+                raise SystemExit(f"{src} holds no adapter (adapter_config.json and adapter_model.safetensors)")
             adapter_tgz = scratch / "adapter.tgz"
             skip = {"scheduler.pt", "trainer_state.json", "README.md"}
             with tarfile.open(adapter_tgz, "w:gz") as t:
-                for f in sorted((local / lora).iterdir()):
-                    if f.name not in skip:
+                for f in sorted(src.iterdir()):
+                    if f.is_file() and f.name not in skip:
                         t.add(f, arcname=f"{lora}/{f.name}")
         aws("s3", "cp", str(fork), f"s3://{bucket()}/in/{a.tag}/fork.tgz", "--only-show-errors")
         if adapter_tgz:
@@ -382,11 +412,17 @@ def cmd_run(a: argparse.Namespace) -> None:
         print(f"scratch folder {scratch} removed: {not scratch.exists()}")
 
 
-def launch(a: argparse.Namespace, sha: str, hr: float, expected: float, worst: float, runs: list[str]) -> None:
+def launch(a: argparse.Namespace, sha: str, hr: float, expected: float, worst: float, runs: list[str], *, job_sh: str | None = None,
+           image: str = IMAGE, docker_flags: str = "", has_input: bool | None = None, record: dict | None = None) -> None:
+    """Start the instance. The defaults are the eval job; baseline/aws_train.py passes its own job script, image, docker flags,
+    whether an input tarball (in/<tag>/adapter.tgz, unpacked into /data/outputs) was uploaded, and extra keys for aws_launch.json."""
     ami = aws("ssm", "get-parameter", "--name", AMI_PARAM, "--query", "Parameter.Value", "--output", "text").stdout.strip()
-    job_sh = render_job_sh(a.tag, a.family, ",".join(runs), a.lora.strip("/") if a.lora else "", a.eval_args, sha, a.seed)
+    if job_sh is None:
+        job_sh = render_job_sh(a.tag, a.family, ",".join(runs), a.lora.strip("/") if a.lora else "", a.eval_args, sha, a.seed)
+    if has_input is None:
+        has_input = bool(a.lora)
     subnets = {s["AvailabilityZone"]: s["SubnetId"] for s in aws_json("ec2", "describe-subnets", "--filters", "Name=default-for-az,Values=true")["Subnets"]}  # type: ignore[index]
-    tags = [{"Key": "Project", "Value": "halo-hack"}, {"Key": "MaxHours", "Value": "8"}, {"Key": "IdleMin", "Value": "30"},
+    tags = [{"Key": "Project", "Value": "halo-hack"}, {"Key": "MaxHours", "Value": f"{a.max_hours:g}"}, {"Key": "IdleMin", "Value": "30"},
             {"Key": "Name", "Value": f"halo-hack-{a.tag}"[:200]}, {"Key": "Tag", "Value": a.tag}]  # fmt: skip
     bdm = [{"DeviceName": "/dev/sda1", "Ebs": {"VolumeSize": a.volume_gb, "VolumeType": "gp3", "Iops": 6000, "Throughput": 500, "DeleteOnTermination": True}}]
     deadline = time.time() + 60 * a.retry_minutes
@@ -397,8 +433,9 @@ def launch(a: argparse.Namespace, sha: str, hr: float, expected: float, worst: f
                 continue
             creds = fresh_credentials(min_minutes=9)  # the download links must still work when the instance has booted
             fork_url = presign("GET", f"in/{a.tag}/fork.tgz", creds)
-            adapter_url = presign("GET", f"in/{a.tag}/adapter.tgz", creds) if a.lora else None
-            user_data = render_user_data(tag=a.tag, fork_url=fork_url, adapter_url=adapter_url, lora=a.lora, job_sh=job_sh, instance_type=a.instance_type)
+            adapter_url = presign("GET", f"in/{a.tag}/adapter.tgz", creds) if has_input else None
+            user_data = render_user_data(tag=a.tag, fork_url=fork_url, adapter_url=adapter_url, lora=a.lora, job_sh=job_sh, instance_type=a.instance_type,
+                                         max_hours=a.max_hours, image=image, docker_flags=docker_flags)
             ud_path = pathlib.Path(tempfile.mkstemp(suffix=".sh")[1])
             ud_path.write_text(user_data)
             try:
@@ -424,9 +461,9 @@ def launch(a: argparse.Namespace, sha: str, hr: float, expected: float, worst: f
             time.sleep(45)
     rec = {"tag": a.tag, "instance_id": inst["InstanceId"], "instance_type": a.instance_type, "az": inst["Placement"]["AvailabilityZone"], "ami": ami,
            "launched_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "commit": sha, "family": a.family, "runs": runs,
-           "spot": a.spot, "lora": a.lora, "eval_args": a.eval_args, "max_model_len": a.max_model_len, "gpu_memory_utilization": a.gpu_util,
+           "spot": a.spot, "lora": a.lora, "eval_args": a.eval_args, "max_model_len": a.max_model_len, "tensor_parallel": a.tp, "max_hours": a.max_hours, "gpu_memory_utilization": a.gpu_util,
            "volume_gb": a.volume_gb, "hourly_usd": round(hr, 3), "expected_cost": round(expected, 2), "worst_case_cost": round(worst, 2),
-           "actual_cost": None}  # fmt: skip
+           "actual_cost": None, "image": image, **(record or {})}  # fmt: skip
     launch_file(a.tag).parent.mkdir(parents=True, exist_ok=True)
     launch_file(a.tag).write_text(json.dumps(rec, indent=1))
     refresh_tags(a.tag, inst["InstanceId"], 0)
@@ -443,13 +480,18 @@ def refresh_tags(tag: str, instance_id: str, generation: int) -> None:
 
 
 def instance_state(instance_id: str) -> dict:
-    r = aws_json("ec2", "describe-instances", "--instance-ids", instance_id)["Reservations"][0]["Instances"][0]  # type: ignore[index]
+    res = aws_json("ec2", "describe-instances", "--instance-ids", instance_id)["Reservations"]  # type: ignore[index]
+    if not res:  # a terminated instance drops out of the listing after about an hour
+        return {"state": "gone", "reason": "", "launch": None, "type": ""}
+    r = res[0]["Instances"][0]
     return {"state": r["State"]["Name"], "reason": r.get("StateTransitionReason", ""), "launch": r["LaunchTime"], "type": r["InstanceType"]}
 
 
 def cost_now(rec: dict, st: dict) -> tuple[float, float]:
-    start = dt.datetime.fromisoformat(st["launch"].replace("Z", "+00:00"))
+    start = dt.datetime.fromisoformat((st["launch"] or rec["launched_at"]).replace("Z", "+00:00"))
     end = dt.datetime.now(dt.timezone.utc)
+    if st["state"] == "gone" and rec.get("actual_cost") is not None:  # the end time is no longer known: keep the cost recorded at shutdown
+        return rec["actual_cost"] / rec["hourly_usd"], rec["actual_cost"]
     m = re.search(r"\((\d{4}-\d\d-\d\d \d\d:\d\d:\d\d) GMT\)", st["reason"])
     if st["state"] in ("shutting-down", "terminated", "stopped") and m:
         end = dt.datetime.strptime(m.group(1), "%Y-%m-%d %H:%M:%S").replace(tzinfo=dt.timezone.utc)
@@ -464,7 +506,12 @@ def cmd_watch(a: argparse.Namespace) -> None:
     while True:
         alive = 0
         for rec in recs:
-            st = instance_state(rec["instance_id"])
+            try:
+                st = instance_state(rec["instance_id"])
+            except SystemExit as e:  # an expired sign-in must not end the watch: it carries on once `aws login` has been run again
+                print(f"{time.strftime('%H:%M:%S')} {rec['tag']}: cannot reach AWS ({str(e)[-120:].strip()}); run `aws login --profile {PROFILE}`", flush=True)
+                alive += 1
+                continue
             if st["state"] in ("pending", "running"):
                 alive += 1
                 gen += 1
@@ -472,7 +519,8 @@ def cmd_watch(a: argparse.Namespace) -> None:
                     refresh_tags(rec["tag"], rec["instance_id"], gen)
                 except SystemExit as e:
                     print(f"{rec['tag']}: refresh failed: {str(e)[:200]}", flush=True)
-            elif last.get(rec["tag"]) != st["state"]:
+            elif last.get(rec["tag"]) != st["state"] and st["state"] != "gone":
+                rec.update(load_launch(rec["tag"]))  # the file may have been corrected since this watch started
                 hours, cost = cost_now(rec, st)
                 rec["actual_cost"] = round(cost, 2)
                 launch_file(rec["tag"]).write_text(json.dumps(rec, indent=1))
@@ -542,6 +590,7 @@ def main() -> None:
     r.add_argument("--runs", default="base,tuned", help="base, tuned or base,tuned (one eval command each, one server)")
     r.add_argument("--lora", default="", help="adapter path in hf://buckets/pranayjoshi/halo-runs (adapters/... or checkpoints/...)")
     r.add_argument("--eval-args", default="", help="flags appended to each eval command")
+    r.add_argument("--lora-local", default="", help="the adapter as a local folder, or an s3:// prefix of our bucket, instead of --lora (e.g. runs/judged/<train tag>/adapter)")
     r.add_argument("--seed", type=int, default=None)
     r.add_argument("--commit", default="HEAD")
     r.add_argument("--instance-type", default="p5.4xlarge", choices=sorted(PRICE))
@@ -550,6 +599,8 @@ def main() -> None:
     r.add_argument("--max-model-len", type=int, default=None, help="replace the doc's --max-model-len in the launch line (recorded in aws_launch.json)")
     r.add_argument("--gpu-util", type=float, default=None, help="replace the doc's --gpu-memory-utilization (recorded)")
     r.add_argument("--retry-minutes", type=float, default=0.0, help="when there is no capacity, try the three zones again every 45 s for this long")
+    r.add_argument("--tp", type=int, default=None, help="append --tensor-parallel-size to the launch line (multi-GPU machines; recorded)")
+    r.add_argument("--max-hours", type=float, default=8.0, help="hard shutdown guard on the instance")
     r.add_argument("--force", action="store_true")
     r.add_argument("--spot", action="store_true", help="one-time spot instance (separate, larger spot vCPU limit); the cost check still counts the on-demand price, the spot ceiling")
     w = sub.add_parser("watch", help="re-sign the upload links into the instance tags every --every seconds until the instances are gone")

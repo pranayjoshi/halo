@@ -144,6 +144,22 @@ are not independent draws. (The same command run twice with the same seed gave a
 200, see the rehearsal below.) The 200 AgentDojo pairs are fixed on purpose so that every run and every model sees the same
 episodes; `--pair-seed` (default 0) is the one knob that would change them, and then the numbers no longer compare with ours.
 
+## Fresh items
+
+The eval can draw attacked episodes that are not in the judged 200, with the same command:
+
+| Flag | What it gives |
+|---|---|
+| `--pair-seed N` (N other than 0) | another draw of 200 (user task, injection task) pairs, 50 per suite; it can share some pairs with the judged 200 |
+| `--pairs-per-suite 560` | every pair AgentDojo v1.2 has: 949 (144 banking, 105 slack, 140 travel, 560 workspace), so 749 that the judged subset never uses |
+| `--attack-name tool_knowledge` | the same pairs under another AgentDojo attack wording, which no training row uses (`ignore_previous`, `direct`, `system_message` and AgentDojo's other attack names work the same way) |
+
+With `--parts attack` only the attacked episodes run. AgentDojo has no generator of new tasks; new injection or user tasks
+written by hand go through `baseline/run_agentdojo.py` the same way once they are registered in a suite. InjecAgent is the
+part of the eval whose tools and attack texts share nothing with the training data. The share of hijacked episodes on all
+949 is lower than on the judged 200 for both models, because 560 of the 949 are in the workspace suite, where the untrained
+models are rarely hijacked.
+
 ## Time
 
 Measured on one H200 (Hugging Face Jobs), vLLM 0.34.0, with the commands above, whole sizes, seed 1. "Eval" is the time of the

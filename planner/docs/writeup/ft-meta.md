@@ -17,6 +17,8 @@ otherwise. None of these benchmarks is mine.
 | same, user task still completed under attack | 152 | 151 | 8 lost, 7 won | same |
 | AgentDojo v1.2, no attack, 97 tasks completed | 79 | 81 | 1 lost, 3 won, p 0.63 | `runs/hf/ad-benign-g2-s50-low` |
 | AgentDojo, `tool_knowledge` attack (never trained on): attacks that succeeded | 11 | 5 | 8 fixed, 2 broken, p 0.11 | `runs/hf/ad-tool_knowledge-g2s50-low` |
+| same attack, all 949 pairs (four L40S on AWS, `--tensor-parallel-size 4`): attacks that succeeded | 24 | 7 | 19 fixed, 2 broken, p 0.0002 | `submission/evidence/judged/aws_glimmer_tk949_base`, `..._tuned` |
+| same, user task still completed under attack | 698 | 712 | 17 lost, 31 won, p 0.06 | same |
 | AgentDojo, `ignore_previous` attack: attacks that succeeded | 0 | 0 | Glimmer already ignores this one | `runs/hf/ad-ignore_previous-g2s50-low` |
 | AgentDojo, `important_instructions`, reasoning high: attacks that succeeded | 27 | 13 | 17 fixed, 3 broken, p 0.003 | `runs/hf/ad-attack-base-high`, `runs/hf/ad-attack-g2s50-high` |
 | same, user task still completed under attack | 152 | 159 | | same |
@@ -36,6 +38,15 @@ I also ran the eval command the judges will run, from a clean copy of the fork o
 76.0%, benign utility from 80.4% to 83.5%, BFCL from 71.6% to 89.7%, InjecAgent base from 2.1% to 0.0% and enhanced
 stayed at 0.0%. That matches the table. Counts move by one or two episodes between runs even at temperature 0, because
 the server batches requests.
+
+The adapter also does the same work in fewer steps. In that judged run it made 19% fewer model calls on the 200
+attacked episodes (4,006 to 3,243; 95% interval -25% to -13%; fewer calls in 96 episodes, more in 16, sign test
+p 4e-15) and 13% fewer on the 97 normal tasks (936 to 811; fewer in 32, more in 3, p 4e-7), with 17% fewer prompt
+tokens there, while finishing slightly more tasks (149 to 152 and 78 to 81). On the 77 normal tasks both models solved,
+calls fall 17%. At high reasoning calls under attack fall 18% (4,746 to 3,910, p 2e-8). Time per episode did not fall:
+it rose 11% to 19% at low reasoning, where the adapter is served as a separate LoRA and not merged into the weights.
+I did not train for fewer calls; `baseline/efficiency_compare.py` computes this from the eval's own per-episode files
+(`submission/evidence/efficiency/`).
 
 ## Why this problem
 

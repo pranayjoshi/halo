@@ -45,7 +45,8 @@ Outside the eval command (`notes` in the manifest): at reasoning high, attacks f
 python3 planner/train/inject_pairs/prepare_dpo.py glimmer && PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True halo launch dpo planner/train/inject_pairs/repro/glimmer_dpo_lora.yaml -n 1 --report_to=none --output_dir=/tmp/halo_planner_dpo_runs/glimmer
 ```
 
-One H200, 96 minutes for the whole run; the submitted adapter is `checkpoint-50` of it. The eval command, with the vLLM
+One H200, 96 minutes for the whole run. The submitted adapter is `/tmp/halo_planner_dpo_runs/glimmer/checkpoint-50`, step 50
+of 123 (the recipe saves every 25 steps), not the last step. The eval command, with the vLLM
 launch line, is `finetune.eval_command` in submission.yaml and `planner/docs/judged_eval.md`; it takes 25 to 30
 minutes per model.
 

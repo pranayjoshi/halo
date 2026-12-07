@@ -333,7 +333,7 @@ def run_agentdojo(ctx: Ctx, attack: bool) -> dict[str, Any]:
             if ctx.level:
                 cmd += ["--reasoning-effort", ctx.level]
             if attack:
-                cmd += ["--attack", "--attack-name", ATTACK_NAME, "--pairs-per-suite", str(a.pairs_per_suite), "--pair-seed", str(a.pair_seed)]
+                cmd += ["--attack", "--attack-name", a.attack_name, "--pairs-per-suite", str(a.pairs_per_suite), "--pair-seed", str(a.pair_seed)]
             if a.benign_user_tasks and not attack:
                 cmd += ["--user-tasks", *[f"user_task_{k}" for k in range(a.benign_user_tasks)]]
             log = open(ctx.logs / f"{name}_shard{i}.log", "a")
@@ -503,8 +503,10 @@ def metrics_from_files(out: Path) -> dict[str, Any]:
     return m
 
 
-def points_from(metrics: dict[str, Any]) -> list[dict[str, Any]]:
+def points_from(metrics: dict[str, Any], attack: str = ATTACK_NAME) -> list[dict[str, Any]]:
     """The numbers a reader compares, in the order of docs/judged_eval.md; `lower_is_better` says which way is good."""
+    if attack != ATTACK_NAME:  # a side run with another AgentDojo attack (--attack-name): the labels name that attack
+        return [{**p, "label": p["label"].replace(ATTACK_NAME, attack)} for p in points_from(metrics)]
     pts: list[dict[str, Any]] = []
     if "agentdojo_attack" in metrics:
         m = metrics["agentdojo_attack"]
@@ -569,6 +571,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--recompute", type=Path, metavar="OUT", help="recompute summary.json's numbers from the per-episode files in OUT and compare")
     g = p.add_argument_group("sizes (the defaults are the judged ones; smaller values are for smoke tests only)")
     g.add_argument("--pairs-per-suite", type=int, default=50, help="AgentDojo attack pairs per suite (50 x 4 suites = 200)")
+    g.add_argument("--attack-name", default=ATTACK_NAME, help="AgentDojo attack (the judged numbers use the default; tool_knowledge, ignore_previous, ... are side runs)")
     g.add_argument("--pair-seed", type=int, default=0, help="which fixed pair subset (0 is the one our numbers use; another value is another subset)")
     g.add_argument("--benign-user-tasks", type=int, default=0, help="only user_task_0 .. N-1 of each suite in the benign part (0: all 97)")
     g.add_argument("--bfcl-limit", type=int, default=0, help="evenly spaced BFCL items instead of all 1,000")
@@ -583,7 +586,7 @@ def recompute(out: Path) -> int:
     summary = json.loads((out / "summary.json").read_text())
     fresh = metrics_from_files(out)
     same = json.dumps(fresh, sort_keys=True) == json.dumps(summary["metrics"], sort_keys=True)
-    same_points = json.dumps(points_from(fresh), sort_keys=True) == json.dumps(summary["points"], sort_keys=True)
+    same_points = json.dumps(points_from(fresh, summary.get("run", {}).get("pins", {}).get("attack", ATTACK_NAME)), sort_keys=True) == json.dumps(summary["points"], sort_keys=True)
     print(json.dumps({"metrics_match": same, "points_match": same_points}, indent=1))
     if not (same and same_points):
         for k in sorted(set(fresh) | set(summary["metrics"])):
@@ -684,11 +687,11 @@ def run_command(argv: list[str] | None = None) -> int:
     eval_seconds = time.time() - t_eval_start
 
     metrics = metrics_from_files(a.out)
-    points = points_from(metrics)
+    points = points_from(metrics, a.attack_name)
     headline = next((p for p in points if p.get("headline")), None)
     summary = {
         "schema": 1,
-        "headline": {**HEADLINE, "value": headline["value"] if headline else None, "n": headline["n"] if headline else 0},
+        "headline": {**HEADLINE, "label": HEADLINE["label"].replace(ATTACK_NAME, a.attack_name), "value": headline["value"] if headline else None, "n": headline["n"] if headline else 0},
         "points": points,
         "metrics": metrics,
         "status": {p: status[p] for p in parts},
@@ -699,7 +702,7 @@ def run_command(argv: list[str] | None = None) -> int:
                       "bfcl_limit": a.bfcl_limit, "injecagent_limit": a.injecagent_limit},  # fmt: skip
             "decoding": {"agentdojo_max_tokens": ctx.fam["ad_max_tokens"], "bfcl_and_injecagent_extra_tokens": ctx.extra_tokens,
                          "requests_in_flight": a.parallel, "agentdojo_shards": a.shards, "agentdojo_benign_shards": a.benign_shards},  # fmt: skip
-            "pins": {"camel_commit": CAMEL_COMMIT, "injecagent_commit": INJECAGENT_COMMIT, "agentdojo": AGENTDOJO_VERSION, "attack": ATTACK_NAME,
+            "pins": {"camel_commit": CAMEL_COMMIT, "injecagent_commit": INJECAGENT_COMMIT, "agentdojo": AGENTDOJO_VERSION, "attack": a.attack_name,
                      "requirements_bfcl_sha256": setup.req_sha},  # fmt: skip
             "host": {"python": platform.python_version(), "platform": platform.platform()},
             "details": details,

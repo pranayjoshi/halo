@@ -84,6 +84,9 @@ benchmarks, because qd4 looked fine on AgentDojo and broke InjecAgent.
 - Most AgentDojo rows use a fixed 200 of its 949 attack pairs (50 per suite). The full 949 ran once, on one NVIDIA L4
   on AWS through the same eval command, not on the judged H200. Its rate is lower for both models (19.5% and 3.1%)
   because 560 of the 949 pairs are in the workspace suite, where the untrained model is rarely hijacked.
+  A second identical run of the adapter on another L4 gave 27 attacks instead of 29 (8 of 949 episodes differ), with
+  the user task done in 470 instead of 474 (62 differ) and 49 instead of 51 normal tasks, so single episodes are not
+  stable at temperature 0 but the totals are.
 - Normal AgentDojo tasks went from 54 to 50 of 97. That is not significant, but it is not a gain either, and the
   rehearsal of the judges' command shows the same small drop.
 - I read AgentDojo's normal-task transcripts once to find why qd3 lost tasks (two were tasks where the user asks the

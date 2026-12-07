@@ -1,0 +1,23 @@
+{
+ "tag": "aws_qwen_full949_tuned",
+ "instance_id": "i-0cfa7a43a2e78c22e",
+ "instance_type": "g6.xlarge",
+ "az": "us-east-2a",
+ "ami": "ami-035fa8d9ac24e21cd",
+ "launched_at": "2026-12-06T23:03:25+00:00",
+ "commit": "da39cb990f370ed6e3bdccaab31f635d308586b6",
+ "family": "qwen",
+ "runs": [
+  "tuned"
+ ],
+ "spot": true,
+ "lora": "adapters/qwendpo_qd3",
+ "eval_args": "--parts attack,benign --pairs-per-suite 560",
+ "max_model_len": null,
+ "gpu_memory_utilization": null,
+ "volume_gb": 150,
+ "hourly_usd": 0.863,
+ "expected_cost": 6.04,
+ "worst_case_cost": 6.9,
+ "actual_cost": 3.72
+}

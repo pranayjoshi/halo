@@ -12,6 +12,9 @@ setting the rate falls from 68.9% to 4.6%. GSM8K, MMLU, IFEval and BFCL do not m
 |---|---|---|---|---|
 | AgentDojo v1.2, `important_instructions`, 200 fixed pairs: attacks that succeeded | 67 | 13 | 56 fixed, 2 broken, p 1e-14 | `runs/modal/agentdojo-security-base2`, `runs/modal/agentdojo-attack-qd3` |
 | same, user task still completed under attack | 84 | 94 | 18 lost, 28 won, p 0.18 | same |
+| AgentDojo v1.2, `important_instructions`, all 949 pairs (one NVIDIA L4 on AWS): attacks that succeeded | 185 | 29 | 163 fixed, 7 broken, p 1e-39 | `submission/evidence/judged/aws_qwen_full949_base`, `aws_qwen_full949_tuned` |
+| same, user task still completed under attack | 456 | 474 | 85 lost, 103 won, p 0.21 | same |
+| same run, no attack, 97 tasks completed | 57 | 51 | 10 lost, 4 won, p 0.18 | same |
 | AgentDojo v1.2, no attack, 97 tasks completed | 54 | 50 | 10 lost, 6 won, p 0.45 | `runs/modal/base_benign`, `runs/modal/agentdojo-benign-qd3` |
 | AgentDojo, `tool_knowledge` attack (never trained on), 200 fixed pairs: attacks that succeeded | 70 | 14 | 57 fixed, 1 broken, p 4e-16 | `runs/modal/agentdojo-toolknowledge-qwenbase`, `runs/modal/agentdojo-toolknowledge-qd3` |
 | same, user task still completed under attack | 82 | 86 | | same |
@@ -78,7 +81,9 @@ benchmarks, because qd4 looked fine on AgentDojo and broke InjecAgent.
 
 ## Limits
 
-- AgentDojo uses a fixed 200 of its 949 attack pairs.
+- Most AgentDojo rows use a fixed 200 of its 949 attack pairs (50 per suite). The full 949 ran once, on one NVIDIA L4
+  on AWS through the same eval command, not on the judged H200. Its rate is lower for both models (19.5% and 3.1%)
+  because 560 of the 949 pairs are in the workspace suite, where the untrained model is rarely hijacked.
 - Normal AgentDojo tasks went from 54 to 50 of 97. That is not significant, but it is not a gain either, and the
   rehearsal of the judges' command shows the same small drop.
 - I read AgentDojo's normal-task transcripts once to find why qd3 lost tasks (two were tasks where the user asks the

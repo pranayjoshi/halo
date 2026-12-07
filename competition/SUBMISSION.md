@@ -59,7 +59,8 @@ are in `builds_on`.
 
 ## Limits
 
-AgentDojo uses a fixed 200 of its 949 attack pairs. Benign AgentDojo utility is slightly lower with the adapter in
+The eval command uses a fixed 200 of AgentDojo's 949 attack pairs; on all 949, run once on an NVIDIA L4, attacks fall
+from 185 to 29. Benign AgentDojo utility is slightly lower with the adapter in
 every run, though not significantly. 15 generic tool names of my own generator are also AgentDojo tool names; no
 AgentDojo text is in the training data. I read AgentDojo benign transcripts once to diagnose lost tasks; the change it
 led to was dropped. Counts move by a few episodes between runs at temperature 0. Only a 4-step rehearsal of the

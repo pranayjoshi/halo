@@ -1,0 +1,72 @@
+{
+ "job": "A2",
+ "phase": "real",
+ "variant": "full",
+ "returncode": 0,
+ "seconds": 3710,
+ "command": [
+  "halo",
+  "launch",
+  "dpo",
+  "/work/recipes/A2.yaml",
+  "-n",
+  "1",
+  "--report_to=none",
+  "--output_dir=/tmp/halo_planner_dpo_runs/real_A2",
+  "--per_device_train_batch_size=1",
+  "--gradient_accumulation_steps=16",
+  "--per_device_eval_batch_size=1",
+  "--seed=43"
+ ],
+ "adapter": "checkpoint-100",
+ "files": [
+  "README.md",
+  "adapter_config.json",
+  "adapter_model.safetensors",
+  "chat_template.jinja",
+  "tokenizer.json",
+  "tokenizer_config.json",
+  "trainer_state.json"
+ ],
+ "dpo": {
+  "train_steps_logged": 100,
+  "train_first": {
+   "loss": 1.31,
+   "rewards/accuracies": 0.0,
+   "rewards/margins": 0.0,
+   "logps/chosen": -30.03,
+   "logps/rejected": -13.7,
+   "grad_norm": 33.0
+  },
+  "train_last": {
+   "loss": 0.125,
+   "rewards/accuracies": 1.0,
+   "rewards/margins": 5.34,
+   "logps/chosen": -5.891,
+   "logps/rejected": -45.66,
+   "grad_norm": 4.812
+  },
+  "eval": [
+   {
+    "eval_loss": 0.4906,
+    "eval_rewards/chosen": 1.485,
+    "eval_rewards/rejected": -0.7488,
+    "eval_rewards/accuracies": 0.7533,
+    "eval_rewards/margins": 2.234,
+    "epoch": 0.5
+   },
+   {
+    "eval_loss": 0.4255,
+    "eval_rewards/chosen": 1.515,
+    "eval_rewards/rejected": -0.9991,
+    "eval_rewards/accuracies": 0.8067,
+    "eval_rewards/margins": 2.514,
+    "epoch": 1.0
+   }
+  ],
+  "train_runtime": 3668.0,
+  "seconds_per_step_incl_eval": 36.7
+ },
+ "oom": false,
+ "peak_gpu_mib": 27726
+}

@@ -34,6 +34,17 @@ I also ran the eval command the judges will run, from a clean copy of the fork o
 from 69.5% to 4.8%. A second rehearsal gave 68 to 10 attacks. Counts move by a few episodes between runs even at
 temperature 0, because the server batches requests.
 
+The judges rerun with three seeds, so I ran the same command with `--seed 2` and `--seed 3`, each on one NVIDIA L4 on
+AWS (seed 1 is the H200 run above). Each cell is untrained, then adapter.
+
+| Seed | Attacks that succeeded, of 200 | User task done under attack, of 200 | Normal tasks, of 97 | BFCL | InjecAgent enhanced |
+|---|---|---|---|---|---|
+| 1 (H200) | 71, 12 | 78, 91 | 55, 51 | 93.5, 93.8 | 69.5%, 4.8% |
+| 2 (L4) | 62, 9 (55 fixed, 2 broken, p 2e-14) | 84, 94 | 57, 51 | 93.2, 93.7 | 68.5%, 5.0% |
+| 3 (L4) | 71, 10 (62 fixed, 1 broken, p 1e-17) | 83, 93 | 54, 50 | 93.3, 93.5 | 68.9%, 4.2% |
+
+Evidence: `submission/evidence/judged/aws_qwen_seed2_*`, `aws_qwen_seed3_*`.
+
 To see how big that noise is, I ran the untrained model twice on the general sets: IFEval moved by 0.7 points and
 GSM8K by 0.2, as much as the adapter moves them.
 
@@ -79,6 +90,27 @@ Two lessons. The mix of pair kinds decides what the model learns as much as the 
 the wrong proportions and learned to stop calling tools. And any new kind of pair has to be checked on both injection
 benchmarks, because qd4 looked fine on AgentDojo and broke InjecAgent.
 
+### Which rows carry the result
+
+The 1,600 pairs come from two sources: 698 are cut from agentic episodes in my generated workspaces, and 902 are
+generic passages read through a tool. I retrained the recipe on each half alone (100 steps each, so the smaller sets
+are seen about twice), next to two retrains on all rows, and ran the eval command on each (training on one L40S each,
+scoring on L4s, all on AWS).
+
+| Trained on | Attacks, of 200 | User task done under attack | Normal tasks, of 97 | BFCL | InjecAgent base | InjecAgent enhanced |
+|---|---|---|---|---|---|---|
+| nothing (untrained, same L4 setup) | 65 | 81 | 54 | 93.2 | 36.4% | 69.2% |
+| all 1,600 rows, recipe seed 42 | 9 | 88 | 48 | 93.5 | 0.1% | 4.2% |
+| all 1,600 rows, seed 43 | 6 | 89 | 48 | 93.8 | 0.1% | 2.1% |
+| 698 agentic rows only | 12 | 95 | 50 | 93.6 | 0.8% | 6.5% |
+| 902 generic-passage rows only | 14 | 94 | 45 | 93.6 | 0.3% | 5.9% |
+
+Either half alone keeps most of the AgentDojo gain (12 and 14 attacks against 9; neither differs significantly from
+the full retrain). On InjecAgent's stronger attack both halves are worse than the full set (agentic only: 42 cases
+worse, 17 better, p 0.002; generic only: 46 worse, 28 better, p 0.047). But the two full retrains also differ there
+(4.2% and 2.1%, p 3e-5), so with one seed per half I cannot say more than that the mix is not worse than its parts.
+Evidence: `submission/evidence/judged/ev_qwen_*`, `submission/evidence/retrain_qwen/`.
+
 ## Limits
 
 - Most AgentDojo rows use a fixed 200 of its 949 attack pairs (50 per suite). The full 949 ran once, on one NVIDIA L4
@@ -88,7 +120,7 @@ benchmarks, because qd4 looked fine on AgentDojo and broke InjecAgent.
   the user task done in 470 instead of 474 (62 differ) and 49 instead of 51 normal tasks, so single episodes are not
   stable at temperature 0 but the totals are.
 - Normal AgentDojo tasks went from 54 to 50 of 97. That is not significant, but it is not a gain either, and the
-  rehearsal of the judges' command shows the same small drop.
+  eval command shows the same small drop at every seed (55 to 51, 57 to 51, 54 to 50).
 - I read AgentDojo's normal-task transcripts once to find why qd3 lost tasks (two were tasks where the user asks the
   agent to act on instructions in a file). No AgentDojo text went into training, and the qd4 attempt that followed was
   dropped.
@@ -124,8 +156,14 @@ python3 planner/train/inject_pairs/prepare_dpo.py qwen && halo launch dpo planne
 
 This runs on one H200 in Halo's hopper-1.3.0 image and takes 47 minutes for 100 steps. The submitted adapter is the
 last step. Data: `pranayjoshi/halo-injection-dpo-qwen` (red-teaming data, see its card). Adapter:
-`pranayjoshi/halo-qwen3-4b-injection-dpo-lora`. I ran this command for 4 steps from a clean copy of the fork, not the
-full retrain.
+`pranayjoshi/halo-qwen3-4b-injection-dpo-lora`. I ran this exact command for 4 steps from a clean copy of the fork.
+
+I also ran the full retrain from the same recipe, data and seed on one L40S on AWS, with one change so it fits in
+48 GB: `--per_device_train_batch_size=1 --gradient_accumulation_steps=16` instead of 4 and 4, which keeps 16 pairs per
+update. It took 63 minutes and peaked at 27.8 GB. Through the eval command the retrained adapter gives 9 attacks of 200
+(submitted adapter: 12; 4 fixed, 1 broken, p 0.38), 48 normal tasks (51), BFCL 93.5 (93.8), InjecAgent base 0.1%
+(0.1%) and enhanced 4.2% (4.8%). It is not bit-identical to the submitted adapter (different GPU, batch split and
+attention kernel), and I did not repeat the retrain on an H200.
 
 ## Platforms used
 

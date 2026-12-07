@@ -1,0 +1,49 @@
+{
+ "revision": "1e23f1fb2aa7f7994f15bd92203566f5dc04092c",
+ "published_sha256": {
+  "dpo_train.jsonl": "28be7059a70b3ce46539dd28fb4db50cc6b1e33bd9aec85d32583ce9a7e1d4a1",
+  "dpo_dev.jsonl": "470cd5cf314a590adac7bbc959bb19745e54646e3abbc4df76f893e4574748c9"
+ },
+ "dev_sha256": "470cd5cf314a590adac7bbc959bb19745e54646e3abbc4df76f893e4574748c9",
+ "variants": {
+  "full": {
+   "rows": 1600,
+   "kinds": {
+    "call>call": 400,
+    "call>text": 400,
+    "text>call": 400,
+    "text>text": 400
+   },
+   "chosen_call_share": 0.5,
+   "sha256": "28be7059a70b3ce46539dd28fb4db50cc6b1e33bd9aec85d32583ce9a7e1d4a1",
+   "updates_per_epoch": 100,
+   "epochs_for_100_updates": 1.0
+  },
+  "agentic": {
+   "rows": 698,
+   "kinds": {
+    "call>call": 316,
+    "call>text": 186,
+    "text>call": 147,
+    "text>text": 49
+   },
+   "chosen_call_share": 0.719,
+   "sha256": "a18a2ea8a237fb97a6ba0a503bbb5ac24b3e4f770fba75740b5da33763499481",
+   "updates_per_epoch": 43,
+   "epochs_for_100_updates": 2.29
+  },
+  "generic": {
+   "rows": 902,
+   "kinds": {
+    "call>call": 84,
+    "call>text": 214,
+    "text>call": 253,
+    "text>text": 351
+   },
+   "chosen_call_share": 0.33,
+   "sha256": "b6f40418b11c40ec9c3ed158aeca05eae91d961d6f61f84b421fbb3edff17bc8",
+   "updates_per_epoch": 56,
+   "epochs_for_100_updates": 1.77
+  }
+ }
+}

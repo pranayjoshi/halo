@@ -170,7 +170,10 @@ attention kernel), and I did not repeat the retrain on an H200.
 Modal ran vLLM for the untrained Qwen that wrote both sides of every pair, and the AgentDojo and InjecAgent scoring
 during development: $227 of Modal credit this month across both entries (H100 $84, B200 $66, H200 $66, the rest CPU
 and memory). Hugging Face Jobs (H200) ran DPO training in Halo's image and the clean-copy rehearsal of the eval: about
-$128 of credit across both entries, dead ends included. Claude Code (Claude Opus, Sonnet, Fable and Haiku models)
+$128 of credit across both entries, dead ends included. AWS (my own account, spot instances paid from its credit) for the runs the tables label as AWS: all 949 AgentDojo pairs,
+seeds 2 and 3 of the eval command and the ablation evals on one L4 (g6.xlarge), and the full retrain and source
+ablation training on L40S (g6e.12xlarge): about $23 at spot prices.
+Claude Code (Claude Opus, Sonnet, Fable and Haiku models)
 wrote most of the code with me; no training row is a Claude reply.
 
 ## Credits

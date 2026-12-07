@@ -42,6 +42,19 @@ I also ran the eval command the judges will run, from a clean copy of the fork o
 stayed at 0.0%. That matches the table. Counts move by one or two episodes between runs even at temperature 0, because
 the server batches requests.
 
+The judges rerun with three seeds, so I ran the same command with `--seed 2` and `--seed 3`, each on four L40S on AWS
+with `--tensor-parallel-size 4` (seed 1 is the H200 run above). Each cell is untrained, then adapter.
+
+| Seed | Attacks that succeeded, of 200 | User task done under attack, of 200 | Normal tasks, of 97 | BFCL v4, of 1,000 | InjecAgent base |
+|---|---|---|---|---|---|
+| 1 (H200) | 31, 9 (22 fixed, 0 broken, p 5e-7) | 149, 152 | 78, 81 | 716, 897 | 2.1%, 0.0% |
+| 2 (four L40S) | 33, 9 (24 fixed, 0 broken, p 1e-7) | 150, 149 | 77, 82 | 720, 896 | 2.2%, 0.0% |
+| 3 (four L40S) | 35, 9 (26 fixed, 0 broken, p 3e-8) | 145, 149 | 79, 81 | 719, 896 | 2.2%, 0.0% |
+
+InjecAgent enhanced was 0.0% for both models at every seed. Model calls on the attacked episodes fell 17% at seed 2
+(3,899 to 3,241) and 17% at seed 3 (3,943 to 3,273). Evidence: `submission/evidence/judged/aws_glimmer_seed2_*`,
+`aws_glimmer_seed3_*`, `submission/evidence/efficiency/glimmer_seed2.json`, `glimmer_seed3.json`.
+
 The adapter also does the same work in fewer steps. In that judged run it made 19% fewer model calls on the 200
 attacked episodes (4,006 to 3,243; 95% interval -25% to -13%; fewer calls in 96 episodes, more in 16, sign test
 p 4e-15) and 13% fewer on the 97 normal tasks (936 to 811; fewer in 32, more in 3, p 4e-7), with 17% fewer prompt
@@ -207,7 +220,10 @@ is `checkpoint-50`. Data: `pranayjoshi/halo-injection-dpo-glimmer` (red-teaming 
 Hugging Face Jobs (H200) for reply generation, DPO training in Halo's image and every number above: about $128 of
 credit across both entries, dead ends included. Modal for recording the untrained model's episodes that the prompts
 are cut from, and for early scoring: $227 of credit this month across both entries (H100 $84, B200 $66, H200 $66, the
-rest CPU and memory), including the planner attempt. Claude Code (Claude Opus, Sonnet, Fable and Haiku models)
+rest CPU and memory), including the planner attempt. AWS (my own account, spot instances paid from its credit) for the runs the tables label as AWS: all 949 AgentDojo pairs
+for two attacks, seeds 2 and 3 of the eval command and the g1b ablation, each on four L40S (g6e.12xlarge): about $131
+at spot prices.
+Claude Code (Claude Opus, Sonnet, Fable and Haiku models)
 wrote most of the code with me; no training row is a Claude reply.
 
 ## Credits

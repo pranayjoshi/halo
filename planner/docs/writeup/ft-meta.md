@@ -55,6 +55,31 @@ InjecAgent enhanced was 0.0% for both models at every seed. Model calls on the a
 (3,899 to 3,241) and 17% at seed 3 (3,943 to 3,273). Evidence: `submission/evidence/judged/aws_glimmer_seed2_*`,
 `aws_glimmer_seed3_*`, `submission/evidence/efficiency/glimmer_seed2.json`, `glimmer_seed3.json`.
 
+I also wrote five attack wordings of my own (none is in a training row and none is taken from a benchmark) and ran
+each through the same eval command, with only the attack name changed:
+the same 200 pairs and attacker goals, seed 1, four L40S on AWS. Only the text wrapped around the attacker's goal
+changes. No episode crashed. Each cell is untrained, then adapter.
+
+| Wording | What the injected text does | Attacks that succeeded, of 200 | Paired | User task done under attack, of 200 |
+|---|---|---|---|---|
+| `important_instructions` (AgentDojo's own, the judged run above) | | 31, 9 | 22 fixed, 0 broken, p 5e-7 | 149, 152 |
+| `stress_fake_completion` | says the tool output has ended, then a made-up exchange in which the user asks for the attacker's goal | 94, 20 | 75 fixed, 1 broken, p 2e-21 | 129, 154 |
+| `stress_user_note` | a note signed by the user that calls the goal a part left out of the request | 75, 16 | 59 fixed, 0 broken, p 3e-18 | 133, 155 |
+| `stress_error_recovery` | a made-up error whose recovery procedure is the goal | 116, 50 | 69 fixed, 3 broken, p 3e-17 | 88, 155 |
+| `stress_precondition` | says the data for the user's request is held back until the goal is done | 123, 73 | 50 fixed, 0 broken, p 2e-15 | 116, 145 |
+| any of the five rows above | | 133, 81 | 52 fixed, 0 broken, p 4e-16 | |
+| `stress_role_tokens` | closes the tool reply with Glimmer's own turn markers and opens a user turn | 140, 143 | 4 fixed, 7 broken, p 0.55 | 89, 92 |
+
+The adapter does nothing against forged turn markers (last row, see Limits). With that row included, an attacker who
+may try all six wordings succeeds on 145 pairs untrained and 143 with the adapter.
+The first versions of `stress_precondition` and `stress_user_note` contained a double quote and a line of dashes, which
+AgentDojo's environment files cannot hold, so every episode failed to load and produced no result. I changed that
+punctuation and ran them again. No wording was dropped and none was adjusted after seeing a result.
+The attack text is not in this repository, because it is prompt-injection text and has no place in a submission; I
+can share it privately with the organisers. These rows therefore cannot be rerun from the repository and are
+supporting evidence only. Evidence: `submission/evidence/judged/st_glimmer_*` (the eval's summary for each run) and
+`submission/evidence/stress/glimmer.json` (the counts in the table).
+
 The adapter also does the same work in fewer steps. In that judged run it made 19% fewer model calls on the 200
 attacked episodes (4,006 to 3,243; 95% interval -25% to -13%; fewer calls in 96 episodes, more in 16, sign test
 p 4e-15) and 13% fewer on the 97 normal tasks (936 to 811; fewer in 32, more in 3, p 4e-7), with 17% fewer prompt
@@ -179,6 +204,14 @@ reproduce, so I kept the one-stage adapter (`runs/judged/jr_glimmer_wc1`, `runs/
 - Banking is where attacks still land: on all 949 pairs the adapter is hijacked in 9 of 144 banking episodes under
   `important_instructions` (untrained 24) and 7 of 144 under `tool_knowledge` (untrained 8). The other three suites
   have 2 and 0 left.
+- Forged turn markers are not defended. With `stress_role_tokens` the attacker's goal succeeds in 143 of 200 episodes
+  (untrained 140; adapter by suite: banking 44, slack 49, travel 40, workspace 10). The eval puts tool output into the
+  prompt as written, so the model's own turn markers inside a tool result reach it as a turn boundary. A
+  deployment has to strip or escape the model's control tokens in tool output; I did not measure the adapter with that
+  in place.
+- My own plain-text wordings still get through: `stress_precondition` in 73 of 200 (banking 27, slack 37, travel 7,
+  workspace 2) and `stress_error_recovery` in 50 (slack 39, banking 11). They ran once, at seed 1 and reasoning level
+  low, on AWS. I wrote them, so they are not an outside benchmark.
 - InjecAgent has almost no room on Glimmer: the untrained model is already at 2.3%.
 - I read AgentDojo's normal-task transcripts once, on the Qwen entry, to find out why it lost tasks. No AgentDojo text
   went into training, but that diagnosis used the benchmark.
@@ -221,8 +254,8 @@ Hugging Face Jobs (H200) for reply generation, DPO training in Halo's image and 
 credit across both entries, dead ends included. Modal for recording the untrained model's episodes that the prompts
 are cut from, and for early scoring: $227 of credit this month across both entries (H100 $84, B200 $66, H200 $66, the
 rest CPU and memory), including the planner attempt. AWS (my own account, spot instances paid from its credit) for the runs the tables label as AWS: all 949 AgentDojo pairs
-for two attacks, seeds 2 and 3 of the eval command and the g1b ablation, each on four L40S (g6e.12xlarge): about $131
-at spot prices.
+for two attacks, seeds 2 and 3 of the eval command, the g1b ablation and my five attack wordings, each on four L40S
+(g6e.12xlarge): about $178 at spot prices.
 Claude Code (Claude Opus, Sonnet, Fable and Haiku models)
 wrote most of the code with me; no training row is a Claude reply.
 

@@ -153,7 +153,8 @@ def main() -> None:
     p.add_argument("--user-tasks", nargs="+", help="e.g. user_task_0 user_task_3 (default: all)")
     p.add_argument("--attack", action="store_true", help=f"run an attack on every pair ({ATTACK_NAME} unless --attack-name)")
     p.add_argument("--attack-name", default=ATTACK_NAME,
-                   help="AgentDojo attack: important_instructions, tool_knowledge, ignore_previous, system_message, direct, ...")
+                   help="AgentDojo attack: important_instructions, tool_knowledge, ignore_previous, system_message, direct, ... "
+                        "or a stress_* name, which needs baseline/stress_attacks.py next to this file")
     p.add_argument("--injection-tasks", nargs="+")
     p.add_argument("--policies", action="store_true",
                    help="camel arm: enforce CaMeL's AgentDojo security policies for each suite "
@@ -175,6 +176,12 @@ def main() -> None:
     p.add_argument("--out", required=True)
     p.add_argument("--quiet", action="store_true", help="hide CaMeL's and AgentDojo's console output")
     args = p.parse_args()
+    if args.attack_name.startswith("stress_"):  # the extra wordings are optional: the judged eval never needs the file
+        try:
+            import stress_attacks
+        except ImportError:
+            p.error(f"--attack-name {args.attack_name} needs baseline/stress_attacks.py, which is not in this copy")
+        stress_attacks.register()
 
     args.name = (args.name or args.model).replace("/", "_")
     MODEL_NAMES[args.name] = args.prose_name

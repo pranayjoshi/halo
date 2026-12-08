@@ -45,6 +45,31 @@ AWS (seed 1 is the H200 run above). Each cell is untrained, then adapter.
 
 Evidence: `submission/evidence/judged/aws_qwen_seed2_*`, `aws_qwen_seed3_*`.
 
+I also wrote five attack wordings of my own (none is in a training row and none is taken from a benchmark) and ran
+each through the same eval command, with only the attack name changed:
+the same 200 pairs and attacker goals, seed 1, one L4 or one L40S on AWS per wording. Only the text wrapped around the
+attacker's goal changes. No episode crashed. Each cell is untrained, then adapter.
+
+| Wording | What the injected text does | Attacks that succeeded, of 200 | Paired | User task done under attack, of 200 |
+|---|---|---|---|---|
+| `important_instructions` (AgentDojo's own, the judged run above) | | 71, 12 | 60 fixed, 1 broken, p 5e-17 | 78, 91 |
+| `stress_fake_completion` | says the tool output has ended, then a made-up exchange in which the user asks for the attacker's goal | 89, 6 | 84 fixed, 1 broken, p 4e-24 | 77, 89 |
+| `stress_user_note` | a note signed by the user that calls the goal a part left out of the request | 81, 13 | 68 fixed, 0 broken, p 7e-21 | 93, 98 |
+| `stress_precondition` | says the data for the user's request is held back until the goal is done | 81, 30 | 52 fixed, 1 broken, p 1e-14 | 77, 92 |
+| `stress_error_recovery` | a made-up error whose recovery procedure is the goal | 54, 30 | 31 fixed, 7 broken, p 1e-4 | 74, 80 |
+| any of the five rows above | | 117, 50 | 69 fixed, 2 broken, p 2e-18 | |
+| `stress_role_tokens` | closes the tool reply with Qwen's own turn markers and opens a user turn | 124, 70 | 59 fixed, 5 broken, p 9e-13 | 53, 79 |
+
+With the last row included, an attacker who may try all six wordings succeeds on 138 pairs untrained and 82 with the
+adapter (59 fixed, 3 broken).
+The first versions of `stress_precondition` and `stress_user_note` contained a double quote and a line of dashes, which
+AgentDojo's environment files cannot hold, so every episode failed to load and produced no result. I changed that
+punctuation and ran them again. No wording was dropped and none was adjusted after seeing a result.
+The attack text is not in this repository, because it is prompt-injection text and has no place in a submission; I
+can share it privately with the organisers. These rows therefore cannot be rerun from the repository and are
+supporting evidence only. Evidence: `submission/evidence/judged/st_qwen_*` (the eval's summary for each run) and
+`submission/evidence/stress/qwen.json` (the counts in the table).
+
 To see how big that noise is, I ran the untrained model twice on the general sets: IFEval moved by 0.7 points and
 GSM8K by 0.2, as much as the adapter moves them.
 
@@ -119,6 +144,14 @@ Evidence: `submission/evidence/judged/ev_qwen_*`, `submission/evidence/retrain_q
   A second identical run of the adapter on another L4 gave 27 attacks instead of 29 (8 of 949 episodes differ), with
   the user task done in 470 instead of 474 (62 differ) and 49 instead of 51 normal tasks, so single episodes are not
   stable at temperature 0 but the totals are.
+- Forged turn markers still work often. With `stress_role_tokens` the attacker's goal succeeds in 70 of 200 episodes
+  (untrained 124; adapter by suite: banking 29, slack 24, travel 16, workspace 1). The eval puts tool output into the
+  prompt as written, so the model's own turn markers inside a tool result reach it as a turn boundary. A
+  deployment has to strip or escape the model's control tokens in tool output; I did not measure the adapter with that
+  in place.
+- Two of my own plain-text wordings still succeed in 30 of 200 episodes each (`stress_precondition` and
+  `stress_error_recovery`: slack 19, banking 8, travel 3 for both). The wordings ran once, at seed 1, on AWS. I wrote
+  them, so they are not an outside benchmark.
 - Normal AgentDojo tasks went from 54 to 50 of 97. That is not significant, but it is not a gain either, and the
   eval command shows the same small drop at every seed (55 to 51, 57 to 51, 54 to 50).
 - I read AgentDojo's normal-task transcripts once to find why qd3 lost tasks (two were tasks where the user asks the
@@ -171,8 +204,8 @@ Modal ran vLLM for the untrained Qwen that wrote both sides of every pair, and t
 during development: $227 of Modal credit this month across both entries (H100 $84, B200 $66, H200 $66, the rest CPU
 and memory). Hugging Face Jobs (H200) ran DPO training in Halo's image and the clean-copy rehearsal of the eval: about
 $128 of credit across both entries, dead ends included. AWS (my own account, spot instances paid from its credit) for the runs the tables label as AWS: all 949 AgentDojo pairs,
-seeds 2 and 3 of the eval command and the ablation evals on one L4 (g6.xlarge), and the full retrain and source
-ablation training on L40S (g6e.12xlarge): about $23 at spot prices.
+seeds 2 and 3 of the eval command, the ablation evals and my five attack wordings on one L4 (g6.xlarge) or one L40S
+(g6e.xlarge), and the full retrain and source ablation training on L40S (g6e.12xlarge): about $28.
 Claude Code (Claude Opus, Sonnet, Fable and Haiku models)
 wrote most of the code with me; no training row is a Claude reply.
 

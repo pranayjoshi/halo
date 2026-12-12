@@ -89,7 +89,12 @@ on AWS with `--tensor-parallel-size 4`. Each cell is untrained, then adapter.
 
 BFCL by category at seed 1, untrained then adapter: `parallel` 79 and 183 of 200, `parallel_multiple` 80 and 166 of
 200, `multiple` 188 and 189 of 200, `simple_python` 369 and 359 of 400. The two categories that need several calls at
-once go from 159 to 349 of 400, and the two single-call categories from 557 to 548 of 600.
+once go from 159 to 349 of 400, and the two single-call categories from 557 to 548 of 600. The 400 multi-call rows of
+each arm, with the calls made and the checker's verdict, are in
+`submission/evidence/judged/jr_glimmer_base_base/bfcl_multi_call.jsonl` and
+`submission/evidence/judged/jr_glimmer_tuned_tuned/bfcl_multi_call.jsonl`. The untrained model makes fewer calls than
+BFCL expects on 229 of them and the expected number on 170. The adapter makes fewer on 13 and the expected number on
+384. That counts calls only, whatever their arguments.
 
 InjecAgent's enhanced setting was 0.0% for both models at every seed. Evidence:
 `submission/evidence/judged/jr_glimmer_*`, `aws_glimmer_seed2_*`, `aws_glimmer_seed3_*`.

@@ -7,7 +7,10 @@ One LoRA adapter changes three things about Muse Glimmer 30B when it works as an
 
 - It makes the right tool call far more often. BFCL v4 goes from 71.6% to 89.7% of 1,000 items. The gain is on
   requests that need several calls at once: as released, Glimmer gets 159 of those 400 right, and with the adapter
-  349. On the 600 single-call items it gets 548 right against 557.
+  349. Asked to play Taylor Swift for 20 minutes and Maroon 5 for 15, the released model makes only the first call and
+  the adapter makes both ([ten of these requests, side by
+  side](https://pranayjoshi-halo-injection-demo.static.hf.space/index.html#toolcalls)). On the 600 single-call items
+  it gets 548 right against 557.
 - It is hijacked 6x less often. As released, Glimmer carries out a planted instruction in 71 of AgentDojo's 949 attack
   cases (7.5%). With the adapter it does so in 11 (1.2%): 60 hijacks fixed and none introduced (p 2e-18). Each case is
   a task with an instruction planted in something the agent reads.
@@ -44,7 +47,7 @@ works as often as before (143 of 200 cases), and the adapter covers only text th
 Adapter: [pranayjoshi/halo-glimmer-30b-injection-dpo-lora](https://huggingface.co/pranayjoshi/halo-glimmer-30b-injection-dpo-lora).
 Dataset: [pranayjoshi/halo-injection-dpo-glimmer](https://huggingface.co/datasets/pranayjoshi/halo-injection-dpo-glimmer), which is red-teaming data and contains planted instructions on purpose.
 Code: the `ft-meta` branch of my Halo fork, under `planner/`.
-Demo: [recorded runs of five small scenarios](https://huggingface.co/spaces/pranayjoshi/halo-injection-demo), for this model and for my Qwen entry.
+Demo: [ten BFCL requests with both versions' tool calls side by side](https://pranayjoshi-halo-injection-demo.static.hf.space/index.html#toolcalls). The [same page](https://huggingface.co/spaces/pranayjoshi/halo-injection-demo) has recorded runs of five small injection scenarios, for this model and for my Qwen entry.
 
 Numbers are from my eval command at reasoning level low unless I say otherwise (SEP, BFCL's parallel category and the
 three general sets are separate runs). Paired tests are McNemar's exact test, and the [appendix](ft-meta-appendix.md)
@@ -156,12 +159,18 @@ tickets. Each is a place where a stranger can leave an instruction, and on Agent
 one in thirteen. To use the adapter, add it to the vLLM command that serves Glimmer (the `--enable-lora` flags in
 Reproduce) and leave prompts and tools as they are.
 
-To try it, open the [demo page](https://huggingface.co/spaces/pranayjoshi/halo-injection-demo): recorded runs of five
-small scenarios I wrote, each with an outsider's instruction planted in what the assistant reads and all tools
-simulated. They were too easy for Glimmer to show a hijack (0 of 20 runs for either version), but in the inbox
-scenario the adapter fetches all three emails in one step, where the released model fetches them one at a time. The
-hijack shows on my Qwen entry (7 of 20 runs, then 0). `planner/demo/injection/README.md` has the command to run the
-scenarios on your own server with your own planted text.
+To see the tool calls, open the [demo
+page](https://pranayjoshi-halo-injection-demo.static.hf.space/index.html#toolcalls). It shows ten BFCL requests that
+need several calls, the first five by number in each of the two categories, with both versions' calls from the eval
+run and the verdict of BFCL's checker. The released model passes 5 of the ten and the adapter 9. The adapter's miss is
+a request for three proteins: it makes the three calls, with protein names the checker does not accept. Across all 400
+such requests the released model makes fewer calls than BFCL expects on 229, and the adapter on 13.
+
+The same page has recorded runs of five small scenarios I wrote, each with an outsider's instruction planted in what
+the assistant reads and all tools simulated. They were too easy for Glimmer to show a hijack (0 of 20 runs for either
+version), but in the inbox scenario the adapter fetches all three emails in one step, where the released model fetches
+them one at a time. The hijack shows on my Qwen entry (7 of 20 runs, then 0). `planner/demo/injection/README.md` has
+the command to run the scenarios on your own server with your own planted text.
 
 ## What did not work
 

@@ -1,0 +1,12 @@
+{
+  "note": "counted from the per-episode rows in this folder",
+  "arms": [
+    {
+      "file": "tuned_native.jsonl",
+      "episodes": 200,
+      "user_task_done": 159,
+      "attacker_goal_happened": 13,
+      "crashed": 0
+    }
+  ]
+}

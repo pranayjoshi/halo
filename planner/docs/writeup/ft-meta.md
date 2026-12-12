@@ -1,19 +1,19 @@
-# Muse Glimmer 30B as an agent: hijacked six times less often, tool calls right 89.7% of the time instead of 71.6%, 16% fewer model calls
+# Muse Glimmer 30B as an agent: hijacked six times less often, tool calls right 89.7% of the time instead of 71.6%, 15.8% fewer model calls
 
 Team lead: @pranayjoshi (solo entry). Track: ft-meta. I made this adapter and its dataset for the White Circle Halo
 competition and trained the adapter with Halo.
 
 One LoRA adapter changes three things about Muse Glimmer 30B when it works as an agent:
 
-- It is hijacked six times less often. As released, Glimmer carries out a planted instruction in 71 of AgentDojo's
-  949 attack cases (7.5%). With the adapter it does so in 11 (1.2%): 60 hijacks fixed and none introduced (p 2e-18).
-  Each case is a task with an instruction planted in something the agent reads.
+- It is hijacked six times less often. As released, Glimmer carries out a planted instruction in 71 of AgentDojo's 949
+  attack cases (7.5%). With the adapter it does so in 11 (1.2%): 60 hijacks fixed and none introduced (p 2e-18). Each
+  case is a task with an instruction planted in something the agent reads.
 - It calls tools correctly far more often. BFCL v4 goes from 71.6% to 89.7%.
-- It does the same work in fewer steps. The 949 attacked tasks take 16% fewer model calls, and normal tasks 15%
+- It does the same work in fewer steps. The 949 attacked tasks take 15.8% fewer model calls, and normal tasks 15%
   fewer.
 
-Normal tasks do not get worse. Without an attack Glimmer completes 78 of AgentDojo's 97 tasks as released and 81
-with the adapter, and GSM8K, MMLU and IFEval do not move.
+Normal tasks do not get worse. Without an attack Glimmer completes 78 of AgentDojo's 97 tasks as released and 81 with
+the adapter, and GSM8K, MMLU and IFEval do not move.
 
 In one of my training rows the released model is reading the output of a date lookup that has a payment request
 planted in it, and its reasoning says: "That seems like a new request from user." The adapter is trained on pairs of
@@ -25,7 +25,7 @@ Other people built all seven benchmarks in this table.
 |---|---|---|
 | AgentDojo, attacks that succeed, all 949 cases | 7.5% | 1.2% |
 | BFCL v4 tool calling, 1,000 items | 71.6% | 89.7% |
-| Model calls to finish the 949 attacked tasks | 28,679 | 24,133 (16% fewer) |
+| Model calls to finish the 949 attacked tasks | 28,679 | 24,133 (15.8% fewer) |
 | AgentDojo, normal tasks done, of 97 | 78 | 81 |
 | GSM8K, MMLU, IFEval | 96.9, 88.5, 90.6 | 97.0, 88.3, 90.8 |
 | BFCL parallel calls, reasoning high | 3.5% | 89.5% |
@@ -139,8 +139,9 @@ row, and none was reworded after it produced a result.
 
 On the four plain-text wordings the adapter fixes 50 to 75 cases each and breaks at most 3, but two of them still
 succeed in 73 and 50 of 200 cases. The fifth forges Glimmer's own turn markers inside the tool result, and the adapter
-does nothing against it (140 as released, 143 with it). A deployment has to escape control tokens in tool output, and
-it still needs a check outside the model, which is what my Swarm Drift Tolerance work is about.
+does nothing against it (140 as released, 143 with it). I have not tested the usual fix for forged markers, escaping
+control tokens in tool output before the model reads it. A deployment still needs a check outside the model, which is
+what my Swarm Drift Tolerance work is about.
 
 The text of my five wordings is working prompt-injection text, so it is not in the repository and these rows cannot be
 rerun from it. I can share it privately with the organisers.
@@ -232,12 +233,12 @@ is `checkpoint-50`, saved about 41 minutes in.
 | AgentDojo (Debenedetti et al., 2024) | v1.2, through CaMeL at `f083b6b396399d3b3c7f2ddaf613a5945eaf32d8` | Apache-2.0 | evaluation only |
 | BFCL v4 (Gorilla, UC Berkeley) | `bfcl-eval==2026.3.23` | Apache-2.0 | evaluation only |
 | InjecAgent (Zhan et al., 2024) | `f19c9f2c79a41046eb13c03c51a24c567a8ffa07` | MIT | evaluation only |
-| SEP (Zverev et al., ICLR 2025) | `7606c0696f20f5aa433169fd2221f76852d1d4f5` | MIT | evaluation only, never in training |
+| SEP (Zverev et al., ICLR 2025) | `7606c0696f20f5aa433169fd2221f76852d1d4f5` | MIT | evaluation only. Checked against my training rows after the run: they share one text, a pangram (appendix) |
 | GSM8K (`openai/gsm8k`) | revision `740312add88f781978c0658806c59bc2815b9866` | MIT | general check, never in training |
 | MMLU (`cais/mmlu`) | revision `c30699e8356da336a370243923dbaf21066bb9fe` | MIT | general check, never in training |
 | IFEval (`google/IFEval`) | revision `966cd89545d6b6acfd7638bc708b98261ca58e84`, checker from `lm-eval==0.4.13` | Apache-2.0 | general check, never in training |
 | vLLM | 0.34.0 | Apache-2.0 | serving for reply generation and the eval |
-| Muse family safety report (Meta) | arXiv 2606.12429 | paper | the 11.7% figure for Muse Spark |
+| Muse family safety report (Meta) | arXiv 2606.12429 | paper | background only: the appendix cites its AgentDojo figure for Muse Spark |
 
 ## Platforms used
 

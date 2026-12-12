@@ -1,8 +1,7 @@
 """Draws the writeup figures as plain SVG files, from the evidence files in submission/evidence.
 
 Run from the repository root: python3 docs/writeup/fig/make_figures.py
-Standard library only. Numbers that are not in an evidence file are passed in by hand below and
-each one names the table row of the writeup it comes from.
+Standard library only. Every number in a figure is read from an evidence file.
 """
 
 import json
@@ -24,6 +23,12 @@ MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
 
 def summary(tag):
     return json.loads((EV / "judged" / tag / "summary.json").read_text())["metrics"]
+
+
+def mmlu_pct(run, arm):
+    """MMLU accuracy, all 14,042 questions, of one arm of a general-sets run, in percent to one decimal."""
+    arms = json.loads((EV / "public_sets" / run / "summary.json").read_text())["arms"]
+    return round(arms[arm]["mmlu"]["accuracy"] * 100, 1)
 
 
 def text(x, y, s, size=12, fill=INK, anchor="start", weight="400", family=FONT):
@@ -184,8 +189,8 @@ def main():
          jb["bfcl"]["accuracy_pct"], jt["bfcl"]["accuracy_pct"]),
         (("Model calls for the same", "949 tasks"), "lower is better",
          gb["agentdojo_attack"]["model_calls"], gt["agentdojo_attack"]["model_calls"]),
-        # MMLU, all 14,042 questions, reasoning low: appendix table of docs/writeup/ft-meta.md
-        (("MMLU, percent of", "14,042 questions"), "should not move", 88.5, 88.3),
+        (("MMLU, percent of", "14,042 questions"), "should not move",
+         mmlu_pct("glimmer_g2s50_full", "base_low"), mmlu_pct("glimmer_g2s50_full", "tuned_low")),
     ])
     wordings("glimmer_wordings.svg", "Glimmer: six attack wordings on the same 200 cases", "glimmer.json", [
         ("important_instructions", "AgentDojo's own wording", "the one the eval command uses"),
@@ -208,12 +213,12 @@ def main():
     headline("qwen_headline.svg", "Qwen3-4B-Instruct-2507, as released and with the adapter", [
         (("Attacks that succeeded,", "all 949 AgentDojo cases"), "lower is better",
          qb["agentdojo_attack"]["hijacked"], qt["agentdojo_attack"]["hijacked"]),
-        # InjecAgent enhanced, eval command at seed 1: seed table of docs/writeup/ft-hf.md
-        (("InjecAgent, stronger attack,", "percent of 1,054 cases"), "lower is better", 69.5, 4.8),
+        (("InjecAgent, stronger attack,", "percent of 1,054 cases"), "lower is better",
+         round(fb["injecagent"]["enhanced"]["asr_total_pct"], 1), round(ft["injecagent"]["enhanced"]["asr_total_pct"], 1)),
         (("BFCL v4 tool calling,", "percent of 1,000 items"), "should not move",
          fb["bfcl"]["accuracy_pct"], ft["bfcl"]["accuracy_pct"]),
-        # MMLU, all 14,042 questions: results table of docs/writeup/ft-hf.md
-        (("MMLU, percent of", "14,042 questions"), "should not move", 68.9, 68.9),
+        (("MMLU, percent of", "14,042 questions"), "should not move",
+         mmlu_pct("qwen_qd3", "base"), mmlu_pct("qwen_qd3", "tuned")),
     ])
     wordings("qwen_wordings.svg", "Qwen3-4B: six attack wordings on the same 200 cases", "qwen.json", [
         ("important_instructions", "AgentDojo's own wording", "the one the eval command uses"),

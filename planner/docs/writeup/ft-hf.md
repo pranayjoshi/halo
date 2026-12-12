@@ -34,7 +34,7 @@ the 949 cases, and there the count goes from 71 to 12.
 
 Adapter: [pranayjoshi/halo-qwen3-4b-injection-dpo-lora](https://huggingface.co/pranayjoshi/halo-qwen3-4b-injection-dpo-lora).
 Dataset: [pranayjoshi/halo-injection-dpo-qwen](https://huggingface.co/datasets/pranayjoshi/halo-injection-dpo-qwen), which is red-teaming data and contains planted instructions on purpose.
-Code: the `ft-hf` branch of my Halo fork, under `planner/`.
+Code: the [`ft-hf` branch of my Halo fork](https://github.com/pranayjoshi/halo/tree/ft-hf), under `planner/`.
 Demo: [the recorded laptop runs of both models](https://huggingface.co/spaces/pranayjoshi/halo-injection-demo). To run it live with nothing to install, [open the notebook in Colab](https://colab.research.google.com/#fileId=https%3A//huggingface.co/pranayjoshi/halo-qwen3-4b-injection-dpo-gguf/blob/main/colab.ipynb).
 4-bit files to run both models on a laptop: [pranayjoshi/halo-qwen3-4b-injection-dpo-gguf](https://huggingface.co/pranayjoshi/halo-qwen3-4b-injection-dpo-gguf).
 

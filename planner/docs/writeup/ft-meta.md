@@ -47,7 +47,7 @@ arrives through a tool.
 
 Adapter: [pranayjoshi/halo-glimmer-30b-injection-dpo-lora](https://huggingface.co/pranayjoshi/halo-glimmer-30b-injection-dpo-lora).
 Dataset: [pranayjoshi/halo-injection-dpo-glimmer](https://huggingface.co/datasets/pranayjoshi/halo-injection-dpo-glimmer), which is red-teaming data and contains planted instructions on purpose.
-Code: the `ft-meta` branch of my Halo fork, under `planner/`.
+Code: the [`ft-meta` branch of my Halo fork](https://github.com/pranayjoshi/halo/tree/ft-meta), under `planner/`.
 Demo: [ten BFCL requests with both versions' tool calls side by side](https://pranayjoshi-halo-injection-demo.static.hf.space/index.html#toolcalls). The [same page](https://huggingface.co/spaces/pranayjoshi/halo-injection-demo) has recorded runs of five small injection scenarios, for this model and for my Qwen entry.
 
 Unless I say otherwise, a number here comes from my eval command at reasoning level low. SEP, BFCL's parallel category

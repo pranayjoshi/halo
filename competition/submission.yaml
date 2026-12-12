@@ -8,7 +8,7 @@ schema: 1
 
 track: "ft-hf"
 partner_tracks: ["modal"]   # Modal generated the replies the pairs are made of and ran the AgentDojo and InjecAgent scoring during development.
-title: "Qwen3-4B-Instruct-2507 hijacked six times less often: AgentDojo attack success 19.5% to 3.1% and InjecAgent 69.5% to 4.8% from DPO on its own replies, with BFCL, GSM8K, MMLU and IFEval unchanged"
+title: "Qwen3-4B-Instruct-2507 hijacked six times less often: AgentDojo attack success 19.49% to 3.06% and InjecAgent 69.54% to 4.84% from DPO on its own replies, with BFCL, GSM8K, MMLU and IFEval unchanged"
 description: >-
   A LoRA adapter for Qwen/Qwen3-4B-Instruct-2507 trained with Halo's DPO (sigmoid loss plus an SFT term) on 1,600
   preference pairs whose both sides are the untrained model's own replies: Meta-SecAlign's recipe moved into tool

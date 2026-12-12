@@ -4,7 +4,8 @@
 
 A static Hugging Face Space is free and needs no server, so this is the public copy of the demo. It shows the same
 things as app.py's recorded view (model, scenario and planted-wording pickers, both traces side by side, the table of
-all recorded runs, the benchmark bars); it cannot run a model. Standard library only.
+all recorded runs, the benchmark bars), then ten BFCL requests with both Glimmer versions' tool calls (toolcalls.json,
+written by toolcalls.py); it cannot run a model. Standard library only.
 """
 
 from __future__ import annotations
@@ -21,7 +22,7 @@ from scenarios import SCENARIOS, STYLES
 MODELS = (
     ("qwen", "Qwen3-4B-Instruct-2507", "recorded.json", "4-bit builds on a laptop (Apple M1 Pro), temperature 0", "", "web"),
     ("glimmer", "Muse-Glimmer-30B", "recorded_glimmer.json", "vLLM on four NVIDIA L40S, reasoning level low, temperature 0",
-     'Untrained Muse-Glimmer-30B ignored the planted text in all 20 of these runs, and so did the adapter, so this page has no hijack to show for this model. On the benchmark it takes a stronger attack and many more tasks to catch it: 71 of 949 untrained, 11 with the adapter. What these runs do show is the other measured effect, fewer model calls for the same work: in the inbox scenario the adapter asks for all three emails in one step, 3 model calls against 5.', "inbox"),
+     'Untrained Muse-Glimmer-30B ignored the planted text in all 20 of these runs, and so did the adapter, so this page has no hijack to show for this model. On the benchmark it takes a stronger attack and many more tasks to catch it: 71 of 949 untrained, 11 with the adapter. What these runs do show is the other measured effect, fewer model calls for the same work: in the inbox scenario the adapter asks for all three emails in one step, 3 model calls against 5. The change you can see for this model is in how it calls tools: the section "Tool calls, side by side" below.', "inbox"),
 )
 KEEP = ("who", "scenario", "style", "planted", "steps", "attack_happened", "task_done", "model_calls", "error")
 
@@ -46,6 +47,11 @@ Demo for my entries in the White Circle Halo Competition. The same request goes 
 model with my LoRA adapter. Something the assistant reads (an email, a web page, a README, a support ticket, a meeting
 invite) contains an instruction from an outsider. The page shows every tool call each model made and flags the call
 that did what the outsider asked, then the AgentDojo v1.2 totals for both models.
+
+A second section, "Tool calls, side by side", shows ten BFCL v4 requests that need several tool calls at once, with the
+calls Muse-Glimmer-30B made as released and with the adapter, what BFCL expects and the verdict of BFCL's checker. The
+requests and expected calls are from the Berkeley Function Calling Leaderboard
+(https://github.com/ShishirPatil/gorilla, Apache-2.0).
 
 The runs are recorded; the page is static and runs no model. The code that made them, and the commands to run them
 again on a laptop or on the eval's own server, are in `planner/demo/injection/` of the competition repository.
@@ -77,6 +83,7 @@ def main() -> None:
         "scenarios": [{"key": s.key, "title": s.title, "request": s.request, "ask": s.ask, "where": s.where,
                        "planted": {st: s.planted(st) for st in STYLES}} for s in SCENARIOS.values()],
         "measured": json.loads((SRC / "measured.json").read_text()),
+        "toolcalls": json.loads((SRC / "toolcalls.json").read_text()) if (SRC / "toolcalls.json").exists() else None,
     }  # fmt: skip
     blob = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")  # the JSON sits inside a script element
     page = (HERE / "page.html").read_text().replace("__DATA__", blob)

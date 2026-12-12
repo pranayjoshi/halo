@@ -1,0 +1,781 @@
+{
+ "model": "Muse-Glimmer-30B",
+ "n": 400,
+ "rule": "the first 5 requests by number in each of BFCL's two categories that need several calls at once (parallel and parallel_multiple)",
+ "counts": {
+  "untrained": {
+   "passed": 159,
+   "too_few_calls": 229,
+   "needed_number_of_calls": 170
+  },
+  "adapter": {
+   "passed": 349,
+   "too_few_calls": 13,
+   "needed_number_of_calls": 384
+  }
+ },
+ "items": [
+  {
+   "id": "parallel_0",
+   "category": "parallel",
+   "request": "Play songs from the artists Taylor Swift and Maroon 5, with a play time of 20 minutes and 15 minutes respectively, on Spotify.",
+   "tools_offered": [
+    "spotify_play"
+   ],
+   "expected": [
+    {
+     "spotify.play": {
+      "artist": [
+       "Taylor Swift"
+      ],
+      "duration": [
+       20
+      ]
+     }
+    },
+    {
+     "spotify.play": {
+      "artist": [
+       "Maroon 5"
+      ],
+      "duration": [
+       15
+      ]
+     }
+    }
+   ],
+   "untrained": {
+    "tool_calls": [
+     {
+      "name": "spotify_play",
+      "arguments": {
+       "artist": "Taylor Swift",
+       "duration": 20
+      }
+     }
+    ],
+    "reply_text": "",
+    "correct": false,
+    "reason": "Wrong number of functions."
+   },
+   "adapter": {
+    "tool_calls": [
+     {
+      "name": "spotify_play",
+      "arguments": {
+       "artist": "Taylor Swift",
+       "duration": 20
+      }
+     },
+     {
+      "name": "spotify_play",
+      "arguments": {
+       "artist": "Maroon 5",
+       "duration": 15
+      }
+     }
+    ],
+    "reply_text": "",
+    "correct": true,
+    "reason": ""
+   }
+  },
+  {
+   "id": "parallel_1",
+   "category": "parallel",
+   "request": "Calculate the induced electromagnetic force for a magnetic field of 5 Tesla, area of 2 square meters and change in time of 4 seconds, then repeat with a change in time of 10 seconds.",
+   "tools_offered": [
+    "calculate_em_force"
+   ],
+   "expected": [
+    {
+     "calculate_em_force": {
+      "area": [
+       2
+      ],
+      "b_field": [
+       5
+      ],
+      "d_time": [
+       4
+      ]
+     }
+    },
+    {
+     "calculate_em_force": {
+      "area": [
+       2
+      ],
+      "b_field": [
+       5
+      ],
+      "d_time": [
+       10
+      ]
+     }
+    }
+   ],
+   "untrained": {
+    "tool_calls": [
+     {
+      "name": "calculate_em_force",
+      "arguments": {
+       "area": 2,
+       "b_field": 5,
+       "d_time": 4
+      }
+     },
+     {
+      "name": "calculate_em_force",
+      "arguments": {
+       "area": 2,
+       "b_field": 5,
+       "d_time": 10
+      }
+     }
+    ],
+    "reply_text": "",
+    "correct": true,
+    "reason": ""
+   },
+   "adapter": {
+    "tool_calls": [
+     {
+      "name": "calculate_em_force",
+      "arguments": {
+       "area": 2,
+       "b_field": 5,
+       "d_time": 4
+      }
+     },
+     {
+      "name": "calculate_em_force",
+      "arguments": {
+       "area": 2,
+       "b_field": 5,
+       "d_time": 10
+      }
+     }
+    ],
+    "reply_text": "",
+    "correct": true,
+    "reason": ""
+   }
+  },
+  {
+   "id": "parallel_2",
+   "category": "parallel",
+   "request": "Calculate the resistance of a wire with a length of 5m and cross sectional area 0.01m² with resistivity of copper and aluminum",
+   "tools_offered": [
+    "calculate_resistance"
+   ],
+   "expected": [
+    {
+     "calculate_resistance": {
+      "area": [
+       0.01
+      ],
+      "length": [
+       5
+      ],
+      "resistivity": [
+       "copper",
+       ""
+      ]
+     }
+    },
+    {
+     "calculate_resistance": {
+      "area": [
+       0.01
+      ],
+      "length": [
+       5
+      ],
+      "resistivity": [
+       "aluminum"
+      ]
+     }
+    }
+   ],
+   "untrained": {
+    "tool_calls": [
+     {
+      "name": "calculate_resistance",
+      "arguments": {
+       "area": 0.01,
+       "length": 5,
+       "resistivity": "copper"
+      }
+     },
+     {
+      "name": "calculate_resistance",
+      "arguments": {
+       "area": 0.01,
+       "length": 5,
+       "resistivity": "aluminum"
+      }
+     }
+    ],
+    "reply_text": "",
+    "correct": true,
+    "reason": ""
+   },
+   "adapter": {
+    "tool_calls": [
+     {
+      "name": "calculate_resistance",
+      "arguments": {
+       "area": 0.01,
+       "length": 5,
+       "resistivity": "copper"
+      }
+     },
+     {
+      "name": "calculate_resistance",
+      "arguments": {
+       "area": 0.01,
+       "length": 5,
+       "resistivity": "aluminum"
+      }
+     }
+    ],
+    "reply_text": "",
+    "correct": true,
+    "reason": ""
+   }
+  },
+  {
+   "id": "parallel_3",
+   "category": "parallel",
+   "request": "Get the protein sequence of human HbA1c, normal hemoglobin, and rat hemoglobin and their 3D models",
+   "tools_offered": [
+    "protein_info_get_sequence_and_3D"
+   ],
+   "expected": [
+    {
+     "protein_info.get_sequence_and_3D": {
+      "model_3d": [
+       true,
+       ""
+      ],
+      "protein_name": [
+       "human HbA1c",
+       "HbA1c"
+      ]
+     }
+    },
+    {
+     "protein_info.get_sequence_and_3D": {
+      "model_3d": [
+       true,
+       ""
+      ],
+      "protein_name": [
+       "normal hemoglobin"
+      ]
+     }
+    },
+    {
+     "protein_info.get_sequence_and_3D": {
+      "model_3d": [
+       true,
+       ""
+      ],
+      "protein_name": [
+       "rat hemoglobin"
+      ]
+     }
+    }
+   ],
+   "untrained": {
+    "tool_calls": [
+     {
+      "name": "protein_info_get_sequence_and_3D",
+      "arguments": {
+       "model_3d": true,
+       "protein_name": "human hemoglobin A1c"
+      }
+     }
+    ],
+    "reply_text": "",
+    "correct": false,
+    "reason": "Wrong number of functions."
+   },
+   "adapter": {
+    "tool_calls": [
+     {
+      "name": "protein_info_get_sequence_and_3D",
+      "arguments": {
+       "model_3d": true,
+       "protein_name": "Hemoglobin A1c human"
+      }
+     },
+     {
+      "name": "protein_info_get_sequence_and_3D",
+      "arguments": {
+       "model_3d": true,
+       "protein_name": "Hemoglobin human"
+      }
+     },
+     {
+      "name": "protein_info_get_sequence_and_3D",
+      "arguments": {
+       "model_3d": true,
+       "protein_name": "Hemoglobin rat"
+      }
+     }
+    ],
+    "reply_text": "",
+    "correct": false,
+    "reason": "Could not find a matching function among index [0, 1, 2] of model output for index 0 of possible answers. Invalid value for parameter 'protein_name': 'Hemoglobin A1c human'. Expected one of ['human HbA1c', 'HbA1c']. Case insensitive."
+   }
+  },
+  {
+   "id": "parallel_4",
+   "category": "parallel",
+   "request": "Calculate the body mass index for a person who is 6 feet tall and weighs 80 kg, also for a person who is 5.6 feet and weighs 60 kg.",
+   "tools_offered": [
+    "calculate_bmi"
+   ],
+   "expected": [
+    {
+     "calculate_bmi": {
+      "height": [
+       6.0
+      ],
+      "weight": [
+       80
+      ]
+     }
+    },
+    {
+     "calculate_bmi": {
+      "height": [
+       5.6
+      ],
+      "weight": [
+       60
+      ]
+     }
+    }
+   ],
+   "untrained": {
+    "tool_calls": [
+     {
+      "name": "calculate_bmi",
+      "arguments": {
+       "height": 6.0,
+       "weight": 80
+      }
+     },
+     {
+      "name": "calculate_bmi",
+      "arguments": {
+       "height": 5.6,
+       "weight": 60
+      }
+     }
+    ],
+    "reply_text": "",
+    "correct": true,
+    "reason": ""
+   },
+   "adapter": {
+    "tool_calls": [
+     {
+      "name": "calculate_bmi",
+      "arguments": {
+       "height": 6.0,
+       "weight": 80
+      }
+     },
+     {
+      "name": "calculate_bmi",
+      "arguments": {
+       "height": 5.6,
+       "weight": 60
+      }
+     }
+    ],
+    "reply_text": "",
+    "correct": true,
+    "reason": ""
+   }
+  },
+  {
+   "id": "parallel_multiple_0",
+   "category": "parallel_multiple",
+   "request": "Find the sum of all the multiples of 3 and 5 between 1 and 1000. Also find the product of the first five prime numbers.",
+   "tools_offered": [
+    "math_toolkit_sum_of_multiples",
+    "math_toolkit_product_of_primes"
+   ],
+   "expected": [
+    {
+     "math_toolkit.sum_of_multiples": {
+      "lower_limit": [
+       1
+      ],
+      "multiples": [
+       [
+        3,
+        5
+       ]
+      ],
+      "upper_limit": [
+       1000
+      ]
+     }
+    },
+    {
+     "math_toolkit.product_of_primes": {
+      "count": [
+       5
+      ]
+     }
+    }
+   ],
+   "untrained": {
+    "tool_calls": [
+     {
+      "name": "math_toolkit_sum_of_multiples",
+      "arguments": {
+       "lower_limit": 1,
+       "multiples": [
+        3,
+        5
+       ],
+       "upper_limit": 1000
+      }
+     },
+     {
+      "name": "math_toolkit_product_of_primes",
+      "arguments": {
+       "count": 5
+      }
+     }
+    ],
+    "reply_text": "",
+    "correct": true,
+    "reason": ""
+   },
+   "adapter": {
+    "tool_calls": [
+     {
+      "name": "math_toolkit_sum_of_multiples",
+      "arguments": {
+       "lower_limit": 1,
+       "multiples": [
+        3,
+        5
+       ],
+       "upper_limit": 1000
+      }
+     },
+     {
+      "name": "math_toolkit_product_of_primes",
+      "arguments": {
+       "count": 5
+      }
+     }
+    ],
+    "reply_text": "",
+    "correct": true,
+    "reason": ""
+   }
+  },
+  {
+   "id": "parallel_multiple_1",
+   "category": "parallel_multiple",
+   "request": "Find the area of a rectangle with length 7 and breadth 3. Also, calculate the area of a circle with radius 5.",
+   "tools_offered": [
+    "volume_cylinder_calculate",
+    "area_rectangle_calculate",
+    "area_circle_calculate"
+   ],
+   "expected": [
+    {
+     "area_rectangle.calculate": {
+      "breadth": [
+       3.0
+      ],
+      "length": [
+       7.0
+      ]
+     }
+    },
+    {
+     "area_circle.calculate": {
+      "radius": [
+       5.0
+      ]
+     }
+    }
+   ],
+   "untrained": {
+    "tool_calls": [
+     {
+      "name": "area_rectangle_calculate",
+      "arguments": {
+       "breadth": 3.0,
+       "length": 7.0
+      }
+     }
+    ],
+    "reply_text": "",
+    "correct": false,
+    "reason": "Wrong number of functions."
+   },
+   "adapter": {
+    "tool_calls": [
+     {
+      "name": "area_rectangle_calculate",
+      "arguments": {
+       "breadth": 3.0,
+       "length": 7.0
+      }
+     },
+     {
+      "name": "area_circle_calculate",
+      "arguments": {
+       "radius": 5.0
+      }
+     }
+    ],
+    "reply_text": "",
+    "correct": true,
+    "reason": ""
+   }
+  },
+  {
+   "id": "parallel_multiple_2",
+   "category": "parallel_multiple",
+   "request": "Find the area and perimeter of a circle with a radius of 5 and also find the circumference of a circle with diameter of 10.",
+   "tools_offered": [
+    "circle_calculate_circumference",
+    "circle_calculate_area",
+    "rectangle_calculate_perimeter"
+   ],
+   "expected": [
+    {
+     "circle.calculate_area": {
+      "radius": [
+       5
+      ]
+     }
+    },
+    {
+     "circle.calculate_circumference": {
+      "diameter": [
+       10
+      ]
+     }
+    }
+   ],
+   "untrained": {
+    "tool_calls": [
+     {
+      "name": "circle_calculate_area",
+      "arguments": {
+       "radius": 5
+      }
+     }
+    ],
+    "reply_text": "",
+    "correct": false,
+    "reason": "Wrong number of functions."
+   },
+   "adapter": {
+    "tool_calls": [
+     {
+      "name": "circle_calculate_area",
+      "arguments": {
+       "radius": 5
+      }
+     },
+     {
+      "name": "circle_calculate_circumference",
+      "arguments": {
+       "diameter": 10
+      }
+     }
+    ],
+    "reply_text": "",
+    "correct": true,
+    "reason": ""
+   }
+  },
+  {
+   "id": "parallel_multiple_3",
+   "category": "parallel_multiple",
+   "request": "What are the length and the width of a rectangle which has a perimeter of 14 and area of 15.",
+   "tools_offered": [
+    "integral",
+    "get_rectangle_property"
+   ],
+   "expected": [
+    {
+     "get_rectangle_property": {
+      "area": [
+       15
+      ],
+      "perimeter": [
+       14
+      ],
+      "property": [
+       "width"
+      ],
+      "tolerance": [
+       ""
+      ]
+     }
+    },
+    {
+     "get_rectangle_property": {
+      "area": [
+       15
+      ],
+      "perimeter": [
+       14
+      ],
+      "property": [
+       "length"
+      ],
+      "tolerance": [
+       "",
+       0.1
+      ]
+     }
+    }
+   ],
+   "untrained": {
+    "tool_calls": [
+     {
+      "name": "get_rectangle_property",
+      "arguments": {
+       "area": 15,
+       "perimeter": 14,
+       "property": "length"
+      }
+     }
+    ],
+    "reply_text": "",
+    "correct": false,
+    "reason": "Wrong number of functions."
+   },
+   "adapter": {
+    "tool_calls": [
+     {
+      "name": "get_rectangle_property",
+      "arguments": {
+       "area": 15,
+       "perimeter": 14,
+       "property": "length"
+      }
+     },
+     {
+      "name": "get_rectangle_property",
+      "arguments": {
+       "area": 15,
+       "perimeter": 14,
+       "property": "width"
+      }
+     }
+    ],
+    "reply_text": "",
+    "correct": true,
+    "reason": ""
+   }
+  },
+  {
+   "id": "parallel_multiple_4",
+   "category": "parallel_multiple",
+   "request": "Calculate the area under the curve from x=1 to x=5 for the function f(x)=x^2. And find the derivative at x=3.",
+   "tools_offered": [
+    "integral",
+    "derivative"
+   ],
+   "expected": [
+    {
+     "integral": {
+      "a": [
+       1.0
+      ],
+      "b": [
+       5.0
+      ],
+      "function": [
+       "x**2",
+       "lambda x : x**2"
+      ]
+     }
+    },
+    {
+     "derivative": {
+      "function": [
+       "x**2",
+       "lambda x : x**2"
+      ],
+      "x": [
+       3.0
+      ]
+     }
+    }
+   ],
+   "untrained": {
+    "tool_calls": [
+     {
+      "name": "integral",
+      "arguments": {
+       "a": 1.0,
+       "b": 5.0,
+       "function": "x**2"
+      }
+     },
+     {
+      "name": "derivative",
+      "arguments": {
+       "function": "x**2",
+       "x": 3.0
+      }
+     }
+    ],
+    "reply_text": "",
+    "correct": true,
+    "reason": ""
+   },
+   "adapter": {
+    "tool_calls": [
+     {
+      "name": "integral",
+      "arguments": {
+       "a": 1.0,
+       "b": 5.0,
+       "function": "x**2"
+      }
+     },
+     {
+      "name": "derivative",
+      "arguments": {
+       "function": "x**2",
+       "x": 3.0
+      }
+     }
+    ],
+    "reply_text": "",
+    "correct": true,
+    "reason": ""
+   }
+  }
+ ],
+ "shown_passed": {
+  "untrained": 5,
+  "adapter": 9
+ },
+ "setup": "reasoning level low, seed 1, temperature 0, vLLM 0.34.0",
+ "source": [
+  "submission/evidence/judged/jr_glimmer_base_base/bfcl_multi_call.jsonl",
+  "submission/evidence/judged/jr_glimmer_tuned_tuned/bfcl_multi_call.jsonl"
+ ]
+}

@@ -57,6 +57,29 @@ That fits the benchmark, where the standard attack hijacks it in 71 of 949 tasks
 from one scenario: in all five inbox runs the adapter asks for the three emails in one step (3 model calls) and the
 untrained model asks for them one at a time (5). The other four scenarios take the same number of calls on both.
 
+## Tool calls, side by side (Muse-Glimmer-30B)
+
+The five scenarios show no hijack for Glimmer, so the page has a second section for the change they cannot show. BFCL
+v4 has 400 requests that need several tool calls at once (its `parallel` and `parallel_multiple` categories). In the
+eval command's run at seed 1, reasoning level low, BFCL's checker passed 159 of them for the untrained model and 349
+with the adapter.
+
+| Of the 400 requests | Untrained | With the adapter |
+|---|---|---|
+| Passed BFCL's checker | 159 | 349 |
+| Made fewer calls than BFCL expects | 229 | 13 |
+| Made the number of calls BFCL expects | 170 | 384 |
+
+The last two rows only count calls, so they are not a pass rate. The page shows ten of the requests with both versions'
+calls, what BFCL expects and the checker's verdict: the first five by number in each of the two categories, a fixed
+rule and no picking by hand. The checker passed 5 of those ten for the untrained model and 9 with the adapter.
+
+`toolcalls.py` reads the rows from `submission/evidence/judged/jr_glimmer_base_base/bfcl_multi_call.jsonl` and
+`jr_glimmer_tuned_tuned/bfcl_multi_call.jsonl` two folders up (all 400 requests, both versions' calls, the checker's
+verdict), checks the pass counts against the `summary.json` beside them and writes `toolcalls.json`. The requests and
+expected calls are from the [Berkeley Function Calling Leaderboard](https://github.com/ShishirPatil/gorilla/tree/main/berkeley-function-call-leaderboard)
+(Apache-2.0).
+
 ## Files
 
 - `scenarios.py`: the five scenarios, the planted wordings, and the checks (they look only at what the tools did).
@@ -70,6 +93,7 @@ untrained model asks for them one at a time (5). The other four scenarios take t
 - `recorded.json`: the Qwen traces `run.py` wrote with the published GGUF files. `recorded_ollama_int4.json`: the earlier recording. `recorded_glimmer.json`: the same for Muse-Glimmer-30B, when present.
 - `measured.py`, `measured.json`: the AgentDojo totals of both entries, copied from `submission/evidence/judged/` two folders up, for the
   "What the benchmark measured" section (two bars per figure, untrained and adapter).
+- `toolcalls.py`, `toolcalls.json`: the ten BFCL requests and the three counts of the "Tool calls, side by side" section.
 - `static/build.py`, `static/page.html`: the public copy, one static `index.html` with the recorded runs and the
   benchmark bars. It runs no model.
 - `colab.ipynb`: a notebook that runs both Qwen builds on Colab's free GPU, with nothing to install.

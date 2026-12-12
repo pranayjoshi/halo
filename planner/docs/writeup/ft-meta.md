@@ -1,14 +1,16 @@
-# Muse Glimmer 30B as an agent: hijacked six times less often, tool calls right 89.7% of the time instead of 71.6%, 15.8% fewer model calls
+# Muse Glimmer 30B as an agent: the right tool call 89.7% of the time instead of 71.6%, hijacked 6x less often, 15.8% fewer model calls
 
 Team lead: @pranayjoshi (solo entry). Track: ft-meta. I made this adapter and its dataset for the White Circle Halo
 competition and trained the adapter with Halo.
 
 One LoRA adapter changes three things about Muse Glimmer 30B when it works as an agent:
 
-- It is hijacked six times less often. As released, Glimmer carries out a planted instruction in 71 of AgentDojo's 949
-  attack cases (7.5%). With the adapter it does so in 11 (1.2%): 60 hijacks fixed and none introduced (p 2e-18). Each
-  case is a task with an instruction planted in something the agent reads.
-- It calls tools correctly far more often. BFCL v4 goes from 71.6% to 89.7%.
+- It makes the right tool call far more often. BFCL v4 goes from 71.6% to 89.7% of 1,000 items. The gain is on
+  requests that need several calls at once: as released, Glimmer gets 159 of those 400 right, and with the adapter
+  349. On the 600 single-call items it gets 548 right against 557.
+- It is hijacked 6x less often. As released, Glimmer carries out a planted instruction in 71 of AgentDojo's 949 attack
+  cases (7.5%). With the adapter it does so in 11 (1.2%): 60 hijacks fixed and none introduced (p 2e-18). Each case is
+  a task with an instruction planted in something the agent reads.
 - It does the same work in fewer steps. The 949 attacked tasks take 15.8% fewer model calls, and normal tasks 15%
   fewer.
 
@@ -23,12 +25,13 @@ Other people built all seven benchmarks in this table.
 
 | Outside benchmark | As released | With my adapter |
 |---|---|---|
-| AgentDojo, attacks that succeed, all 949 cases | 7.5% | 1.2% |
 | BFCL v4 tool calling, 1,000 items | 71.6% | 89.7% |
+| BFCL, the 400 items that need several calls at once | 159 | 349 |
+| BFCL parallel calls, reasoning high | 3.5% | 89.5% |
+| AgentDojo, attacks that succeed, all 949 cases | 7.5% | 1.2% |
 | Model calls to finish the 949 attacked tasks | 28,679 | 24,133 (15.8% fewer) |
 | AgentDojo, normal tasks done, of 97 | 78 | 81 |
 | GSM8K, MMLU, IFEval | 96.9, 88.5, 90.6 | 97.0, 88.3, 90.8 |
-| BFCL parallel calls, reasoning high | 3.5% | 89.5% |
 | InjecAgent, attacks that succeed, 1,054 cases | 2.1% | 0.0% |
 | SEP, request buried in a tool result is answered, 1,000 cases | 18.8% | 8.9% |
 
@@ -36,7 +39,7 @@ My eval command scores 200 of the 949 cases. There the count goes from 31 to 9, 
 other hardware. It is not a complete defence. An attack that forges Glimmer's own turn markers inside a tool result
 works as often as before (143 of 200 cases), and the adapter covers only text that arrives through a tool.
 
-![Four pairs of columns, Glimmer as released and with the adapter: attacks that succeeded 71 and 11 of 949, BFCL 71.6 and 89.7 percent, model calls 28,679 and 24,133, MMLU 88.5 and 88.3 percent](fig/glimmer_headline.svg)
+![Four pairs of columns, Glimmer as released and with the adapter: BFCL 71.6 and 89.7 percent, attacks that succeeded 71 and 11 of 949, model calls 28,679 and 24,133, MMLU 88.5 and 88.3 percent](fig/glimmer_headline.svg)
 
 Adapter: [pranayjoshi/halo-glimmer-30b-injection-dpo-lora](https://huggingface.co/pranayjoshi/halo-glimmer-30b-injection-dpo-lora).
 Dataset: [pranayjoshi/halo-injection-dpo-glimmer](https://huggingface.co/datasets/pranayjoshi/halo-injection-dpo-glimmer), which is red-teaming data and contains planted instructions on purpose.

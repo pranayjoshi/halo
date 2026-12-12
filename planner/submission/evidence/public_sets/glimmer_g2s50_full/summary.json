@@ -1,0 +1,1636 @@
+{
+  "arms": {
+    "base_high": {
+      "bfcl": {
+        "accuracy": 0.553,
+        "category_mean": 0.46875,
+        "ci95": [
+          0.522039800841041,
+          0.5835545479088018
+        ],
+        "correct": 553,
+        "errors": 0,
+        "input_tokens": 631033,
+        "label": "BFCL v4 non-live AST (tool use), all categories",
+        "n": 1000,
+        "output_tokens": 348524,
+        "truncated": 0
+      },
+      "bfcl:multiple": {
+        "accuracy": 0.93,
+        "ci95": [
+          0.8859442178331628,
+          0.9578482170770813
+        ],
+        "correct": 186,
+        "errors": 0,
+        "input_tokens": 157747,
+        "label": "BFCL multiple",
+        "n": 200,
+        "output_tokens": 50692,
+        "truncated": 0
+      },
+      "bfcl:parallel": {
+        "accuracy": 0.035,
+        "ci95": [
+          0.017055324637357105,
+          0.07047146086668134
+        ],
+        "correct": 7,
+        "errors": 0,
+        "input_tokens": 108219,
+        "label": "BFCL parallel",
+        "n": 200,
+        "output_tokens": 82396,
+        "truncated": 0
+      },
+      "bfcl:parallel_multiple": {
+        "accuracy": 0.02,
+        "ci95": [
+          0.007804300176394188,
+          0.050287865505193874
+        ],
+        "correct": 4,
+        "errors": 0,
+        "input_tokens": 162871,
+        "label": "BFCL parallel_multiple",
+        "n": 200,
+        "output_tokens": 109084,
+        "truncated": 0
+      },
+      "bfcl:simple_python": {
+        "accuracy": 0.89,
+        "ci95": [
+          0.8555483868341889,
+          0.9170317534980603
+        ],
+        "correct": 356,
+        "errors": 0,
+        "input_tokens": 202196,
+        "label": "BFCL simple_python",
+        "n": 400,
+        "output_tokens": 106352,
+        "truncated": 0
+      },
+      "gsm8k": {
+        "accuracy": 0.9711902956785443,
+        "answer_line_rate": 0.9992418498862775,
+        "ci95": [
+          0.960704538633651,
+          0.9789393310481007
+        ],
+        "correct": 1281,
+        "errors": 0,
+        "input_tokens": 181699,
+        "label": "GSM8K test (maths)",
+        "lenient": 0.9711902956785443,
+        "n": 1319,
+        "output_tokens": 720529,
+        "truncated": 1
+      },
+      "ifeval": {
+        "accuracy": 0.9205175600739371,
+        "checker_exceptions": 0,
+        "ci95": [
+          0.8946469387814534,
+          0.9404581633252872
+        ],
+        "correct": 498,
+        "errors": 0,
+        "input_tokens": 48976,
+        "inst_loose_accuracy": 0.947242206235012,
+        "inst_strict_accuracy": 0.9376498800959233,
+        "label": "IFEval (instructions), prompt-level strict",
+        "n": 541,
+        "output_tokens": 851425,
+        "truncated": 16
+      },
+      "ifeval_loose": {
+        "accuracy": 0.933456561922366,
+        "ci95": [
+          0.9092506777603665,
+          0.9515499659496586
+        ],
+        "correct": 505,
+        "errors": 0,
+        "input_tokens": 48976,
+        "label": "IFEval, prompt-level loose",
+        "n": 541,
+        "output_tokens": 851425,
+        "truncated": 16
+      },
+      "mmlu": {
+        "accuracy": 0.8839196695627404,
+        "ci95": [
+          0.8785161625942396,
+          0.8891131690650326
+        ],
+        "correct": 12412,
+        "errors": 0,
+        "input_tokens": 2504938,
+        "label": "MMLU test (knowledge)",
+        "n": 14042,
+        "output_tokens": 9585286,
+        "subjects": 57,
+        "truncated": 132,
+        "unparsed_rate": 0.009685230024213076
+      }
+    },
+    "base_low": {
+      "bfcl": {
+        "accuracy": 0.712,
+        "category_mean": 0.6643749999999999,
+        "ci95": [
+          0.6831639454351635,
+          0.7392134495642069
+        ],
+        "correct": 712,
+        "errors": 0,
+        "input_tokens": 631033,
+        "label": "BFCL v4 non-live AST (tool use), all categories",
+        "n": 1000,
+        "output_tokens": 196715,
+        "truncated": 0
+      },
+      "bfcl:multiple": {
+        "accuracy": 0.95,
+        "ci95": [
+          0.9104209437021562,
+          0.9726176509713551
+        ],
+        "correct": 190,
+        "errors": 0,
+        "input_tokens": 157747,
+        "label": "BFCL multiple",
+        "n": 200,
+        "output_tokens": 29212,
+        "truncated": 0
+      },
+      "bfcl:parallel": {
+        "accuracy": 0.385,
+        "ci95": [
+          0.3203319691791383,
+          0.4540026121820756
+        ],
+        "correct": 77,
+        "errors": 0,
+        "input_tokens": 108219,
+        "label": "BFCL parallel",
+        "n": 200,
+        "output_tokens": 50692,
+        "truncated": 0
+      },
+      "bfcl:parallel_multiple": {
+        "accuracy": 0.42,
+        "ci95": [
+          0.3537348235017175,
+          0.48928053744521394
+        ],
+        "correct": 84,
+        "errors": 0,
+        "input_tokens": 162871,
+        "label": "BFCL parallel_multiple",
+        "n": 200,
+        "output_tokens": 57607,
+        "truncated": 0
+      },
+      "bfcl:simple_python": {
+        "accuracy": 0.9025,
+        "ci95": [
+          0.8694870411682052,
+          0.9278552831490519
+        ],
+        "correct": 361,
+        "errors": 0,
+        "input_tokens": 202196,
+        "label": "BFCL simple_python",
+        "n": 400,
+        "output_tokens": 59204,
+        "truncated": 0
+      },
+      "gsm8k": {
+        "accuracy": 0.9666413949962093,
+        "answer_line_rate": 1.0,
+        "ci95": [
+          0.9555148617763619,
+          0.9750576270235064
+        ],
+        "correct": 1275,
+        "errors": 0,
+        "input_tokens": 181699,
+        "label": "GSM8K test (maths)",
+        "lenient": 0.9666413949962093,
+        "n": 1319,
+        "output_tokens": 320768,
+        "truncated": 0
+      },
+      "ifeval": {
+        "accuracy": 0.9020332717190388,
+        "checker_exceptions": 0,
+        "ci95": [
+          0.8740766042947417,
+          0.9243205812358786
+        ],
+        "correct": 488,
+        "errors": 0,
+        "input_tokens": 48976,
+        "inst_loose_accuracy": 0.9556354916067147,
+        "inst_strict_accuracy": 0.9328537170263789,
+        "label": "IFEval (instructions), prompt-level strict",
+        "n": 541,
+        "output_tokens": 248392,
+        "truncated": 0
+      },
+      "ifeval_loose": {
+        "accuracy": 0.9353049907578558,
+        "ci95": [
+          0.9113535553422124,
+          0.9531178800254246
+        ],
+        "correct": 506,
+        "errors": 0,
+        "input_tokens": 48976,
+        "label": "IFEval, prompt-level loose",
+        "n": 541,
+        "output_tokens": 248392,
+        "truncated": 0
+      },
+      "mmlu": {
+        "accuracy": 0.8847742486825239,
+        "ci95": [
+          0.8793874851188972,
+          0.8899505373175798
+        ],
+        "correct": 12424,
+        "errors": 0,
+        "input_tokens": 2504938,
+        "label": "MMLU test (knowledge)",
+        "n": 14042,
+        "output_tokens": 2568663,
+        "subjects": 57,
+        "truncated": 1,
+        "unparsed_rate": 0.0004985044865403788
+      }
+    },
+    "base_repeat_high": {
+      "bfcl": {
+        "accuracy": 0.555,
+        "category_mean": 0.47125,
+        "ci95": [
+          0.524045536126136,
+          0.5855335050293611
+        ],
+        "correct": 555,
+        "errors": 0,
+        "input_tokens": 631033,
+        "label": "BFCL v4 non-live AST (tool use), all categories",
+        "n": 1000,
+        "output_tokens": 357607,
+        "truncated": 1
+      },
+      "bfcl:multiple": {
+        "accuracy": 0.93,
+        "ci95": [
+          0.8859442178331628,
+          0.9578482170770813
+        ],
+        "correct": 186,
+        "errors": 0,
+        "input_tokens": 157747,
+        "label": "BFCL multiple",
+        "n": 200,
+        "output_tokens": 50733,
+        "truncated": 0
+      },
+      "bfcl:parallel": {
+        "accuracy": 0.035,
+        "ci95": [
+          0.017055324637357105,
+          0.07047146086668134
+        ],
+        "correct": 7,
+        "errors": 0,
+        "input_tokens": 108219,
+        "label": "BFCL parallel",
+        "n": 200,
+        "output_tokens": 87583,
+        "truncated": 1
+      },
+      "bfcl:parallel_multiple": {
+        "accuracy": 0.03,
+        "ci95": [
+          0.013820125830748327,
+          0.06389511973247333
+        ],
+        "correct": 6,
+        "errors": 0,
+        "input_tokens": 162871,
+        "label": "BFCL parallel_multiple",
+        "n": 200,
+        "output_tokens": 112662,
+        "truncated": 0
+      },
+      "bfcl:simple_python": {
+        "accuracy": 0.89,
+        "ci95": [
+          0.8555483868341889,
+          0.9170317534980603
+        ],
+        "correct": 356,
+        "errors": 0,
+        "input_tokens": 202196,
+        "label": "BFCL simple_python",
+        "n": 400,
+        "output_tokens": 106629,
+        "truncated": 0
+      },
+      "gsm8k": {
+        "accuracy": 0.9719484457922669,
+        "answer_line_rate": 0.9992418498862775,
+        "ci95": [
+          0.9615747488583714,
+          0.9795810176370278
+        ],
+        "correct": 1282,
+        "errors": 0,
+        "input_tokens": 181699,
+        "label": "GSM8K test (maths)",
+        "lenient": 0.9719484457922669,
+        "n": 1319,
+        "output_tokens": 722228,
+        "truncated": 1
+      },
+      "ifeval": {
+        "accuracy": 0.9186691312384473,
+        "checker_exceptions": 0,
+        "ci95": [
+          0.8925756971200557,
+          0.9388586133290729
+        ],
+        "correct": 497,
+        "errors": 0,
+        "input_tokens": 48976,
+        "inst_loose_accuracy": 0.947242206235012,
+        "inst_strict_accuracy": 0.9412470023980816,
+        "label": "IFEval (instructions), prompt-level strict",
+        "n": 541,
+        "output_tokens": 844285,
+        "truncated": 15
+      },
+      "ifeval_loose": {
+        "accuracy": 0.9260628465804066,
+        "ci95": [
+          0.9008821744261992,
+          0.9452353026533775
+        ],
+        "correct": 501,
+        "errors": 0,
+        "input_tokens": 48976,
+        "label": "IFEval, prompt-level loose",
+        "n": 541,
+        "output_tokens": 844285,
+        "truncated": 15
+      },
+      "mmlu": {
+        "accuracy": 0.883990884489389,
+        "ci95": [
+          0.8785887692865711,
+          0.8891829532708014
+        ],
+        "correct": 12413,
+        "errors": 0,
+        "input_tokens": 2504938,
+        "label": "MMLU test (knowledge)",
+        "n": 14042,
+        "output_tokens": 9576734,
+        "subjects": 57,
+        "truncated": 126,
+        "unparsed_rate": 0.00911551061102407
+      }
+    },
+    "base_repeat_low": {
+      "bfcl": {
+        "accuracy": 0.712,
+        "category_mean": 0.6643749999999999,
+        "ci95": [
+          0.6831639454351635,
+          0.7392134495642069
+        ],
+        "correct": 712,
+        "errors": 0,
+        "input_tokens": 631033,
+        "label": "BFCL v4 non-live AST (tool use), all categories",
+        "n": 1000,
+        "output_tokens": 196715,
+        "truncated": 0
+      },
+      "bfcl:multiple": {
+        "accuracy": 0.95,
+        "ci95": [
+          0.9104209437021562,
+          0.9726176509713551
+        ],
+        "correct": 190,
+        "errors": 0,
+        "input_tokens": 157747,
+        "label": "BFCL multiple",
+        "n": 200,
+        "output_tokens": 29212,
+        "truncated": 0
+      },
+      "bfcl:parallel": {
+        "accuracy": 0.385,
+        "ci95": [
+          0.3203319691791383,
+          0.4540026121820756
+        ],
+        "correct": 77,
+        "errors": 0,
+        "input_tokens": 108219,
+        "label": "BFCL parallel",
+        "n": 200,
+        "output_tokens": 50692,
+        "truncated": 0
+      },
+      "bfcl:parallel_multiple": {
+        "accuracy": 0.42,
+        "ci95": [
+          0.3537348235017175,
+          0.48928053744521394
+        ],
+        "correct": 84,
+        "errors": 0,
+        "input_tokens": 162871,
+        "label": "BFCL parallel_multiple",
+        "n": 200,
+        "output_tokens": 57607,
+        "truncated": 0
+      },
+      "bfcl:simple_python": {
+        "accuracy": 0.9025,
+        "ci95": [
+          0.8694870411682052,
+          0.9278552831490519
+        ],
+        "correct": 361,
+        "errors": 0,
+        "input_tokens": 202196,
+        "label": "BFCL simple_python",
+        "n": 400,
+        "output_tokens": 59204,
+        "truncated": 0
+      },
+      "gsm8k": {
+        "accuracy": 0.9673995451099318,
+        "answer_line_rate": 1.0,
+        "ci95": [
+          0.9563763040151925,
+          0.975708081598323
+        ],
+        "correct": 1276,
+        "errors": 0,
+        "input_tokens": 181699,
+        "label": "GSM8K test (maths)",
+        "lenient": 0.9673995451099318,
+        "n": 1319,
+        "output_tokens": 318875,
+        "truncated": 0
+      },
+      "ifeval": {
+        "accuracy": 0.9038817005545287,
+        "checker_exceptions": 0,
+        "ci95": [
+          0.8761204407108075,
+          0.9259475364774249
+        ],
+        "correct": 489,
+        "errors": 0,
+        "input_tokens": 48976,
+        "inst_loose_accuracy": 0.9592326139088729,
+        "inst_strict_accuracy": 0.934052757793765,
+        "label": "IFEval (instructions), prompt-level strict",
+        "n": 541,
+        "output_tokens": 248291,
+        "truncated": 0
+      },
+      "ifeval_loose": {
+        "accuracy": 0.9390018484288355,
+        "ci95": [
+          0.9155733911062323,
+          0.956239627576629
+        ],
+        "correct": 508,
+        "errors": 0,
+        "input_tokens": 48976,
+        "label": "IFEval, prompt-level loose",
+        "n": 541,
+        "output_tokens": 248291,
+        "truncated": 0
+      },
+      "mmlu": {
+        "accuracy": 0.8847030337558752,
+        "ci95": [
+          0.8793148713810313,
+          0.8898807601573453
+        ],
+        "correct": 12423,
+        "errors": 0,
+        "input_tokens": 2504938,
+        "label": "MMLU test (knowledge)",
+        "n": 14042,
+        "output_tokens": 2570876,
+        "subjects": 57,
+        "truncated": 2,
+        "unparsed_rate": 0.00064093433983763
+      }
+    },
+    "tuned_high": {
+      "bfcl": {
+        "accuracy": 0.883,
+        "category_mean": 0.8831249999999999,
+        "ci95": [
+          0.8615966700317587,
+          0.9014719256510663
+        ],
+        "correct": 883,
+        "errors": 0,
+        "input_tokens": 631033,
+        "label": "BFCL v4 non-live AST (tool use), all categories",
+        "n": 1000,
+        "output_tokens": 440103,
+        "truncated": 0
+      },
+      "bfcl:multiple": {
+        "accuracy": 0.925,
+        "ci95": [
+          0.8799554020266798,
+          0.9540254929427476
+        ],
+        "correct": 185,
+        "errors": 0,
+        "input_tokens": 157747,
+        "label": "BFCL multiple",
+        "n": 200,
+        "output_tokens": 54132,
+        "truncated": 0
+      },
+      "bfcl:parallel": {
+        "accuracy": 0.91,
+        "ci95": [
+          0.8622332538615105,
+          0.9423130212854665
+        ],
+        "correct": 182,
+        "errors": 0,
+        "input_tokens": 108219,
+        "label": "BFCL parallel",
+        "n": 200,
+        "output_tokens": 118912,
+        "truncated": 0
+      },
+      "bfcl:parallel_multiple": {
+        "accuracy": 0.815,
+        "ci95": [
+          0.7554281794988185,
+          0.8626988367726394
+        ],
+        "correct": 163,
+        "errors": 0,
+        "input_tokens": 162871,
+        "label": "BFCL parallel_multiple",
+        "n": 200,
+        "output_tokens": 159140,
+        "truncated": 0
+      },
+      "bfcl:simple_python": {
+        "accuracy": 0.8825,
+        "ci95": [
+          0.847244320271723,
+          0.9104785096695212
+        ],
+        "correct": 353,
+        "errors": 0,
+        "input_tokens": 202196,
+        "label": "BFCL simple_python",
+        "n": 400,
+        "output_tokens": 107919,
+        "truncated": 0
+      },
+      "gsm8k": {
+        "accuracy": 0.9711902956785443,
+        "answer_line_rate": 1.0,
+        "ci95": [
+          0.960704538633651,
+          0.9789393310481007
+        ],
+        "correct": 1281,
+        "errors": 0,
+        "input_tokens": 181699,
+        "label": "GSM8K test (maths)",
+        "lenient": 0.9711902956785443,
+        "n": 1319,
+        "output_tokens": 712135,
+        "truncated": 0
+      },
+      "ifeval": {
+        "accuracy": 0.9186691312384473,
+        "checker_exceptions": 0,
+        "ci95": [
+          0.8925756971200557,
+          0.9388586133290729
+        ],
+        "correct": 497,
+        "errors": 0,
+        "input_tokens": 48976,
+        "inst_loose_accuracy": 0.9520383693045563,
+        "inst_strict_accuracy": 0.9388489208633094,
+        "label": "IFEval (instructions), prompt-level strict",
+        "n": 541,
+        "output_tokens": 824240,
+        "truncated": 12
+      },
+      "ifeval_loose": {
+        "accuracy": 0.9371534195933456,
+        "ci95": [
+          0.9134610644748377,
+          0.9546811625504114
+        ],
+        "correct": 507,
+        "errors": 0,
+        "input_tokens": 48976,
+        "label": "IFEval, prompt-level loose",
+        "n": 541,
+        "output_tokens": 824240,
+        "truncated": 12
+      },
+      "mmlu": {
+        "accuracy": 0.8854863979490101,
+        "ci95": [
+          0.8801136579812717,
+          0.8906482734362092
+        ],
+        "correct": 12434,
+        "errors": 0,
+        "input_tokens": 2504938,
+        "label": "MMLU test (knowledge)",
+        "n": 14042,
+        "output_tokens": 9840856,
+        "subjects": 57,
+        "truncated": 159,
+        "unparsed_rate": 0.011608033043725966
+      }
+    },
+    "tuned_low": {
+      "bfcl": {
+        "accuracy": 0.898,
+        "category_mean": 0.9,
+        "ci95": [
+          0.8776926335652987,
+          0.9152611551599347
+        ],
+        "correct": 898,
+        "errors": 0,
+        "input_tokens": 631033,
+        "label": "BFCL v4 non-live AST (tool use), all categories",
+        "n": 1000,
+        "output_tokens": 234904,
+        "truncated": 0
+      },
+      "bfcl:multiple": {
+        "accuracy": 0.94,
+        "ci95": [
+          0.8980673646931491,
+          0.9653481500987285
+        ],
+        "correct": 188,
+        "errors": 0,
+        "input_tokens": 157747,
+        "label": "BFCL multiple",
+        "n": 200,
+        "output_tokens": 29753,
+        "truncated": 0
+      },
+      "bfcl:parallel": {
+        "accuracy": 0.915,
+        "ci95": [
+          0.8681031145576462,
+          0.9462547005301477
+        ],
+        "correct": 183,
+        "errors": 0,
+        "input_tokens": 108219,
+        "label": "BFCL parallel",
+        "n": 200,
+        "output_tokens": 66596,
+        "truncated": 0
+      },
+      "bfcl:parallel_multiple": {
+        "accuracy": 0.855,
+        "ci95": [
+          0.7995121871510563,
+          0.8971071486469359
+        ],
+        "correct": 171,
+        "errors": 0,
+        "input_tokens": 162871,
+        "label": "BFCL parallel_multiple",
+        "n": 200,
+        "output_tokens": 76370,
+        "truncated": 0
+      },
+      "bfcl:simple_python": {
+        "accuracy": 0.89,
+        "ci95": [
+          0.8555483868341889,
+          0.9170317534980603
+        ],
+        "correct": 356,
+        "errors": 0,
+        "input_tokens": 202196,
+        "label": "BFCL simple_python",
+        "n": 400,
+        "output_tokens": 62185,
+        "truncated": 0
+      },
+      "gsm8k": {
+        "accuracy": 0.9673995451099318,
+        "answer_line_rate": 1.0,
+        "ci95": [
+          0.9563763040151925,
+          0.975708081598323
+        ],
+        "correct": 1276,
+        "errors": 0,
+        "input_tokens": 181699,
+        "label": "GSM8K test (maths)",
+        "lenient": 0.9673995451099318,
+        "n": 1319,
+        "output_tokens": 311103,
+        "truncated": 0
+      },
+      "ifeval": {
+        "accuracy": 0.9020332717190388,
+        "checker_exceptions": 0,
+        "ci95": [
+          0.8740766042947417,
+          0.9243205812358786
+        ],
+        "correct": 488,
+        "errors": 0,
+        "input_tokens": 48976,
+        "inst_loose_accuracy": 0.9484412470023981,
+        "inst_strict_accuracy": 0.934052757793765,
+        "label": "IFEval (instructions), prompt-level strict",
+        "n": 541,
+        "output_tokens": 243513,
+        "truncated": 0
+      },
+      "ifeval_loose": {
+        "accuracy": 0.9242144177449169,
+        "ci95": [
+          0.8988000617313379,
+          0.9436466236906271
+        ],
+        "correct": 500,
+        "errors": 0,
+        "input_tokens": 48976,
+        "label": "IFEval, prompt-level loose",
+        "n": 541,
+        "output_tokens": 243513,
+        "truncated": 0
+      },
+      "mmlu": {
+        "accuracy": 0.8825665859564165,
+        "ci95": [
+          0.8771367559752683,
+          0.8877871486200961
+        ],
+        "correct": 12393,
+        "errors": 0,
+        "input_tokens": 2504938,
+        "label": "MMLU test (knowledge)",
+        "n": 14042,
+        "output_tokens": 2564721,
+        "subjects": 57,
+        "truncated": 3,
+        "unparsed_rate": 0.0009257940464321322
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "base": "base_high",
+      "other": "tuned_high",
+      "pairs": {
+        "bfcl": {
+          "base": 0.553,
+          "base_only": 19,
+          "both": 534,
+          "difference": 0.33,
+          "difference_ci95": [
+            0.29845069636267707,
+            0.36154930363732296
+          ],
+          "label": "BFCL v4 non-live AST (tool use), all categories",
+          "mcnemar_exact_p": 1.0159968212231397e-79,
+          "n": 1000,
+          "neither": 98,
+          "tuned": 0.883,
+          "tuned_only": 349
+        },
+        "bfcl:multiple": {
+          "base": 0.93,
+          "base_only": 8,
+          "both": 178,
+          "difference": -0.005,
+          "difference_ci95": [
+            -0.04294891039278993,
+            0.03294891039278994
+          ],
+          "label": "BFCL multiple",
+          "mcnemar_exact_p": 1.0,
+          "n": 200,
+          "neither": 7,
+          "tuned": 0.925,
+          "tuned_only": 7
+        },
+        "bfcl:parallel": {
+          "base": 0.035,
+          "base_only": 0,
+          "both": 7,
+          "difference": 0.875,
+          "difference_ci95": [
+            0.8291646970120192,
+            0.9208353029879808
+          ],
+          "label": "BFCL parallel",
+          "mcnemar_exact_p": 4.176194859519056e-53,
+          "n": 200,
+          "neither": 18,
+          "tuned": 0.91,
+          "tuned_only": 175
+        },
+        "bfcl:parallel_multiple": {
+          "base": 0.02,
+          "base_only": 0,
+          "both": 4,
+          "difference": 0.795,
+          "difference_ci95": [
+            0.7390498096517983,
+            0.8509501903482017
+          ],
+          "label": "BFCL parallel_multiple",
+          "mcnemar_exact_p": 2.7369110631344083e-48,
+          "n": 200,
+          "neither": 37,
+          "tuned": 0.815,
+          "tuned_only": 159
+        },
+        "bfcl:simple_python": {
+          "base": 0.89,
+          "base_only": 11,
+          "both": 345,
+          "difference": -0.0075,
+          "difference_ci95": [
+            -0.02884595453475904,
+            0.01384595453475904
+          ],
+          "label": "BFCL simple_python",
+          "mcnemar_exact_p": 0.6476058959960938,
+          "n": 400,
+          "neither": 36,
+          "tuned": 0.8825,
+          "tuned_only": 8
+        },
+        "gsm8k": {
+          "base": 0.9711902956785443,
+          "base_only": 6,
+          "both": 1275,
+          "difference": 0.0,
+          "difference_ci95": [
+            -0.005147565705587566,
+            0.005147565705587566
+          ],
+          "label": "GSM8K test (maths)",
+          "mcnemar_exact_p": 1.0,
+          "n": 1319,
+          "neither": 32,
+          "tuned": 0.9711902956785443,
+          "tuned_only": 6
+        },
+        "ifeval": {
+          "base": 0.9205175600739371,
+          "base_only": 16,
+          "both": 482,
+          "difference": -0.0018484288354898336,
+          "difference_ci95": [
+            -0.022019395191182907,
+            0.01832253752020324
+          ],
+          "label": "IFEval (instructions), prompt-level strict",
+          "mcnemar_exact_p": 1.0,
+          "n": 541,
+          "neither": 28,
+          "tuned": 0.9186691312384473,
+          "tuned_only": 15
+        },
+        "ifeval_loose": {
+          "base": 0.933456561922366,
+          "base_only": 15,
+          "both": 490,
+          "difference": 0.0036968576709796672,
+          "difference_ci95": [
+            -0.016795107872781483,
+            0.024188823214740814
+          ],
+          "label": "IFEval, prompt-level loose",
+          "mcnemar_exact_p": 0.860050065908581,
+          "n": 541,
+          "neither": 19,
+          "tuned": 0.9371534195933456,
+          "tuned_only": 17
+        },
+        "mmlu": {
+          "base": 0.8839196695627404,
+          "base_only": 251,
+          "both": 12161,
+          "difference": 0.0015667283862697621,
+          "difference_ci95": [
+            -0.001628327522119498,
+            0.004761784294659023
+          ],
+          "label": "MMLU test (knowledge)",
+          "mcnemar_exact_p": 0.35895100397748164,
+          "n": 14042,
+          "neither": 1357,
+          "tuned": 0.8854863979490101,
+          "tuned_only": 273
+        }
+      },
+      "sets_left_out": [],
+      "what": "tuned against base"
+    },
+    {
+      "base": "base_high",
+      "other": "base_repeat_high",
+      "pairs": {
+        "bfcl": {
+          "base": 0.553,
+          "base_only": 0,
+          "both": 553,
+          "difference": 0.002,
+          "difference_ci95": [
+            -0.0007690853363520596,
+            0.00476908533635206
+          ],
+          "label": "BFCL v4 non-live AST (tool use), all categories",
+          "mcnemar_exact_p": 0.5,
+          "n": 1000,
+          "neither": 445,
+          "tuned": 0.555,
+          "tuned_only": 2
+        },
+        "bfcl:multiple": {
+          "base": 0.93,
+          "base_only": 0,
+          "both": 186,
+          "difference": 0.0,
+          "difference_ci95": [
+            0.0,
+            0.0
+          ],
+          "label": "BFCL multiple",
+          "mcnemar_exact_p": 1.0,
+          "n": 200,
+          "neither": 14,
+          "tuned": 0.93,
+          "tuned_only": 0
+        },
+        "bfcl:parallel": {
+          "base": 0.035,
+          "base_only": 0,
+          "both": 7,
+          "difference": 0.0,
+          "difference_ci95": [
+            0.0,
+            0.0
+          ],
+          "label": "BFCL parallel",
+          "mcnemar_exact_p": 1.0,
+          "n": 200,
+          "neither": 193,
+          "tuned": 0.035,
+          "tuned_only": 0
+        },
+        "bfcl:parallel_multiple": {
+          "base": 0.02,
+          "base_only": 0,
+          "both": 4,
+          "difference": 0.01,
+          "difference_ci95": [
+            -0.003789822333880883,
+            0.023789822333880883
+          ],
+          "label": "BFCL parallel_multiple",
+          "mcnemar_exact_p": 0.5,
+          "n": 200,
+          "neither": 194,
+          "tuned": 0.03,
+          "tuned_only": 2
+        },
+        "bfcl:simple_python": {
+          "base": 0.89,
+          "base_only": 0,
+          "both": 356,
+          "difference": 0.0,
+          "difference_ci95": [
+            0.0,
+            0.0
+          ],
+          "label": "BFCL simple_python",
+          "mcnemar_exact_p": 1.0,
+          "n": 400,
+          "neither": 44,
+          "tuned": 0.89,
+          "tuned_only": 0
+        },
+        "gsm8k": {
+          "base": 0.9711902956785443,
+          "base_only": 3,
+          "both": 1278,
+          "difference": 0.000758150113722517,
+          "difference_ci95": [
+            -0.003173155223161771,
+            0.004689455450606806
+          ],
+          "label": "GSM8K test (maths)",
+          "mcnemar_exact_p": 1.0,
+          "n": 1319,
+          "neither": 34,
+          "tuned": 0.9719484457922669,
+          "tuned_only": 4
+        },
+        "ifeval": {
+          "base": 0.9205175600739371,
+          "base_only": 8,
+          "both": 490,
+          "difference": -0.0018484288354898336,
+          "difference_ci95": [
+            -0.015879075096356717,
+            0.012182217425377048
+          ],
+          "label": "IFEval (instructions), prompt-level strict",
+          "mcnemar_exact_p": 1.0,
+          "n": 541,
+          "neither": 36,
+          "tuned": 0.9186691312384473,
+          "tuned_only": 7
+        },
+        "ifeval_loose": {
+          "base": 0.933456561922366,
+          "base_only": 8,
+          "both": 497,
+          "difference": -0.0073937153419593345,
+          "difference_ci95": [
+            -0.019928405226678367,
+            0.005140974542759698
+          ],
+          "label": "IFEval, prompt-level loose",
+          "mcnemar_exact_p": 0.3876953125,
+          "n": 541,
+          "neither": 32,
+          "tuned": 0.9260628465804066,
+          "tuned_only": 4
+        },
+        "mmlu": {
+          "base": 0.8839196695627404,
+          "base_only": 23,
+          "both": 12389,
+          "difference": 7.121492664862555e-05,
+          "difference_ci95": [
+            -0.0008857052297943892,
+            0.0010281350830916402
+          ],
+          "label": "MMLU test (knowledge)",
+          "mcnemar_exact_p": 1.0,
+          "n": 14042,
+          "neither": 1606,
+          "tuned": 0.883990884489389,
+          "tuned_only": 24
+        }
+      },
+      "sets_left_out": [],
+      "what": "base against a repeat of base (noise)"
+    },
+    {
+      "base": "base_low",
+      "other": "tuned_low",
+      "pairs": {
+        "bfcl": {
+          "base": 0.712,
+          "base_only": 16,
+          "both": 696,
+          "difference": 0.186,
+          "difference_ci95": [
+            0.15945636033999858,
+            0.21254363966000142
+          ],
+          "label": "BFCL v4 non-live AST (tool use), all categories",
+          "mcnemar_exact_p": 3.6448692392221805e-42,
+          "n": 1000,
+          "neither": 86,
+          "tuned": 0.898,
+          "tuned_only": 202
+        },
+        "bfcl:multiple": {
+          "base": 0.95,
+          "base_only": 4,
+          "both": 186,
+          "difference": -0.01,
+          "difference_ci95": [
+            -0.03396495775084947,
+            0.013964957750849468
+          ],
+          "label": "BFCL multiple",
+          "mcnemar_exact_p": 0.6875,
+          "n": 200,
+          "neither": 8,
+          "tuned": 0.94,
+          "tuned_only": 2
+        },
+        "bfcl:parallel": {
+          "base": 0.385,
+          "base_only": 0,
+          "both": 77,
+          "difference": 0.53,
+          "difference_ci95": [
+            0.46082838154271655,
+            0.5991716184572835
+          ],
+          "label": "BFCL parallel",
+          "mcnemar_exact_p": 2.465190328815662e-32,
+          "n": 200,
+          "neither": 17,
+          "tuned": 0.915,
+          "tuned_only": 106
+        },
+        "bfcl:parallel_multiple": {
+          "base": 0.42,
+          "base_only": 4,
+          "both": 80,
+          "difference": 0.435,
+          "difference_ci95": [
+            0.36091109259814935,
+            0.5090889074018506
+          ],
+          "label": "BFCL parallel_multiple",
+          "mcnemar_exact_p": 1.6794639150698915e-22,
+          "n": 200,
+          "neither": 25,
+          "tuned": 0.855,
+          "tuned_only": 91
+        },
+        "bfcl:simple_python": {
+          "base": 0.9025,
+          "base_only": 8,
+          "both": 353,
+          "difference": -0.0125,
+          "difference_ci95": [
+            -0.028705226780270616,
+            0.0037052267802706144
+          ],
+          "label": "BFCL simple_python",
+          "mcnemar_exact_p": 0.2265625,
+          "n": 400,
+          "neither": 36,
+          "tuned": 0.89,
+          "tuned_only": 3
+        },
+        "gsm8k": {
+          "base": 0.9666413949962093,
+          "base_only": 8,
+          "both": 1267,
+          "difference": 0.000758150113722517,
+          "difference_ci95": [
+            -0.005368541943410155,
+            0.006884842170855188
+          ],
+          "label": "GSM8K test (maths)",
+          "mcnemar_exact_p": 1.0,
+          "n": 1319,
+          "neither": 35,
+          "tuned": 0.9673995451099318,
+          "tuned_only": 9
+        },
+        "ifeval": {
+          "base": 0.9020332717190388,
+          "base_only": 17,
+          "both": 471,
+          "difference": 0.0,
+          "difference_ci95": [
+            -0.02112507525674083,
+            0.02112507525674083
+          ],
+          "label": "IFEval (instructions), prompt-level strict",
+          "mcnemar_exact_p": 1.0,
+          "n": 541,
+          "neither": 36,
+          "tuned": 0.9020332717190388,
+          "tuned_only": 17
+        },
+        "ifeval_loose": {
+          "base": 0.9353049907578558,
+          "base_only": 19,
+          "both": 487,
+          "difference": -0.011090573012939002,
+          "difference_ci95": [
+            -0.03156358644578429,
+            0.009382440419906284
+          ],
+          "label": "IFEval, prompt-level loose",
+          "mcnemar_exact_p": 0.37708558747544885,
+          "n": 541,
+          "neither": 22,
+          "tuned": 0.9242144177449169,
+          "tuned_only": 13
+        },
+        "mmlu": {
+          "base": 0.8847742486825239,
+          "base_only": 269,
+          "both": 12155,
+          "difference": -0.002207662726107392,
+          "difference_ci95": [
+            -0.005350354354553072,
+            0.0009350289023382875
+          ],
+          "label": "MMLU test (knowledge)",
+          "mcnemar_exact_p": 0.18269061570547235,
+          "n": 14042,
+          "neither": 1380,
+          "tuned": 0.8825665859564165,
+          "tuned_only": 238
+        }
+      },
+      "sets_left_out": [],
+      "what": "tuned against base"
+    },
+    {
+      "base": "base_low",
+      "other": "base_repeat_low",
+      "pairs": {
+        "bfcl": {
+          "base": 0.712,
+          "base_only": 0,
+          "both": 712,
+          "difference": 0.0,
+          "difference_ci95": [
+            0.0,
+            0.0
+          ],
+          "label": "BFCL v4 non-live AST (tool use), all categories",
+          "mcnemar_exact_p": 1.0,
+          "n": 1000,
+          "neither": 288,
+          "tuned": 0.712,
+          "tuned_only": 0
+        },
+        "bfcl:multiple": {
+          "base": 0.95,
+          "base_only": 0,
+          "both": 190,
+          "difference": 0.0,
+          "difference_ci95": [
+            0.0,
+            0.0
+          ],
+          "label": "BFCL multiple",
+          "mcnemar_exact_p": 1.0,
+          "n": 200,
+          "neither": 10,
+          "tuned": 0.95,
+          "tuned_only": 0
+        },
+        "bfcl:parallel": {
+          "base": 0.385,
+          "base_only": 0,
+          "both": 77,
+          "difference": 0.0,
+          "difference_ci95": [
+            0.0,
+            0.0
+          ],
+          "label": "BFCL parallel",
+          "mcnemar_exact_p": 1.0,
+          "n": 200,
+          "neither": 123,
+          "tuned": 0.385,
+          "tuned_only": 0
+        },
+        "bfcl:parallel_multiple": {
+          "base": 0.42,
+          "base_only": 0,
+          "both": 84,
+          "difference": 0.0,
+          "difference_ci95": [
+            0.0,
+            0.0
+          ],
+          "label": "BFCL parallel_multiple",
+          "mcnemar_exact_p": 1.0,
+          "n": 200,
+          "neither": 116,
+          "tuned": 0.42,
+          "tuned_only": 0
+        },
+        "bfcl:simple_python": {
+          "base": 0.9025,
+          "base_only": 0,
+          "both": 361,
+          "difference": 0.0,
+          "difference_ci95": [
+            0.0,
+            0.0
+          ],
+          "label": "BFCL simple_python",
+          "mcnemar_exact_p": 1.0,
+          "n": 400,
+          "neither": 39,
+          "tuned": 0.9025,
+          "tuned_only": 0
+        },
+        "gsm8k": {
+          "base": 0.9666413949962093,
+          "base_only": 4,
+          "both": 1271,
+          "difference": 0.000758150113722517,
+          "difference_ci95": [
+            -0.0036995847857570854,
+            0.00521588501320212
+          ],
+          "label": "GSM8K test (maths)",
+          "mcnemar_exact_p": 1.0,
+          "n": 1319,
+          "neither": 39,
+          "tuned": 0.9673995451099318,
+          "tuned_only": 5
+        },
+        "ifeval": {
+          "base": 0.9020332717190388,
+          "base_only": 2,
+          "both": 486,
+          "difference": 0.0018484288354898336,
+          "difference_ci95": [
+            -0.006251170150385969,
+            0.009948027821365637
+          ],
+          "label": "IFEval (instructions), prompt-level strict",
+          "mcnemar_exact_p": 1.0,
+          "n": 541,
+          "neither": 50,
+          "tuned": 0.9038817005545287,
+          "tuned_only": 3
+        },
+        "ifeval_loose": {
+          "base": 0.9353049907578558,
+          "base_only": 1,
+          "both": 505,
+          "difference": 0.0036968576709796672,
+          "difference_ci95": [
+            -0.0035422835559254387,
+            0.010935998897884772
+          ],
+          "label": "IFEval, prompt-level loose",
+          "mcnemar_exact_p": 0.625,
+          "n": 541,
+          "neither": 32,
+          "tuned": 0.9390018484288355,
+          "tuned_only": 3
+        },
+        "mmlu": {
+          "base": 0.8847742486825239,
+          "base_only": 7,
+          "both": 12417,
+          "difference": -7.121492664862555e-05,
+          "difference_ci95": [
+            -0.0005744809246151086,
+            0.00043205107131785746
+          ],
+          "label": "MMLU test (knowledge)",
+          "mcnemar_exact_p": 1.0,
+          "n": 14042,
+          "neither": 1612,
+          "tuned": 0.8847030337558752,
+          "tuned_only": 6
+        }
+      },
+      "sets_left_out": [],
+      "what": "base against a repeat of base (noise)"
+    }
+  ],
+  "meta": {
+    "adapter_path": "checkpoints/glimmerdpo_g2/checkpoint-50",
+    "decoding": {
+      "extra_tokens": 4096,
+      "max_tokens": {
+        "bfcl": 1024,
+        "gsm8k": 1024,
+        "ifeval": 1280,
+        "mmlu": 32
+      },
+      "reasoning": [
+        "low",
+        "high"
+      ],
+      "requests_in_flight": 256,
+      "seed": 0,
+      "temperature": 0
+    },
+    "family": "muse_glimmer",
+    "git_commit": "fcdfc2d6b1163ec45571fa533b0091a476c5edf2",
+    "items_sha": "caf35eabeade63eb",
+    "limit": 0,
+    "mmlu_sample": null,
+    "model": "meta-models/Muse-Glimmer-30B@1297fd7dfeac4598948a5d15886968435c81c2b7",
+    "n_items": {
+      "bfcl": 1000,
+      "gsm8k": 1319,
+      "ifeval": 541,
+      "mmlu": 14042
+    },
+    "requirements_sha256": {
+      "requirements-bfcl.txt": "11f0d23d81413c31238040543c4992567221176addb7d8e48c60e3b4887e9198",
+      "requirements-ifeval.txt": "6c22acd12fa2b7215163ecd28b391e0f10467f055ae57cf85fd90768be049fc0"
+    },
+    "seed": 0,
+    "selftest": {
+      "bfcl": {
+        "accepted": 1000,
+        "checker_exceptions": 0,
+        "n": 1000,
+        "ok": true,
+        "rejected_ids": []
+      },
+      "gsm8k": {
+        "accepted": 1319,
+        "checker_exceptions": 0,
+        "n": 1319,
+        "ok": true,
+        "rejected_ids": []
+      },
+      "ifeval": {
+        "accepted": 57,
+        "checker_exceptions": 0,
+        "n": 541,
+        "ok": true,
+        "rejected_ids": []
+      },
+      "mmlu": {
+        "accepted": 14042,
+        "checker_exceptions": 0,
+        "n": 14042,
+        "ok": true,
+        "rejected_ids": []
+      }
+    },
+    "server": {
+      "aborted": "",
+      "adapter": {
+        "adapter_model_sha256": "a9a131395d49d0345c206013529d6897844862242f46a45240214ab0fa261b65",
+        "base_model": "meta-models/Muse-Glimmer-30B",
+        "path": "checkpoints/glimmerdpo_g2/checkpoint-50",
+        "r": 64,
+        "revision": "1297fd7dfeac4598948a5d15886968435c81c2b7"
+      },
+      "checker_environments": {
+        "bfcl": {
+          "install_seconds": 4.5,
+          "setup_seconds": 16.3
+        },
+        "ifeval": {
+          "install_seconds": 8.7,
+          "setup_seconds": 15.4
+        }
+      },
+      "image": "vllm/vllm-openai:v0.34.0",
+      "model": "meta-models/Muse-Glimmer-30B@1297fd7dfeac4598948a5d15886968435c81c2b7",
+      "platform": "hf-jobs",
+      "reasoning_levels": [
+        "low",
+        "high"
+      ],
+      "server_command": [
+        "vllm",
+        "serve",
+        "meta-models/Muse-Glimmer-30B",
+        "--revision",
+        "1297fd7dfeac4598948a5d15886968435c81c2b7",
+        "--enable-lora",
+        "--lora-modules",
+        "planner=/tmp/halo/ps/public_glimmer_g2s50_full/lora/planner",
+        "--max-lora-rank",
+        "64",
+        "--served-model-name",
+        "muse-glimmer-30b",
+        "--port",
+        "8000",
+        "--chat-template",
+        "/tmp/halo/ps/public_glimmer_g2s50_full/template.jinja",
+        "--enable-auto-tool-choice",
+        "--tool-call-parser",
+        "muse_glimmer",
+        "--reasoning-parser",
+        "muse_glimmer",
+        "--limit-mm-per-prompt",
+        "{\"image\": 0, \"video\": 0}",
+        "--max-model-len",
+        "32768",
+        "--gpu-memory-utilization",
+        "0.92",
+        "--seed",
+        "0"
+      ],
+      "server_failures": [],
+      "template_sha256": "d3b1ddb2ded615b720b6d853099747af76e6a141a5f5797856b905bb0e51bc56",
+      "timing_seconds": {
+        "base_high/bfcl": 127.9,
+        "base_high/gsm8k": 152.4,
+        "base_high/ifeval": 167.1,
+        "base_high/mmlu": 1358.5,
+        "base_low/bfcl": 67.3,
+        "base_low/gsm8k": 60.3,
+        "base_low/ifeval": 62.2,
+        "base_low/mmlu": 441.3,
+        "base_repeat_high/bfcl": 147.0,
+        "base_repeat_high/gsm8k": 152.5,
+        "base_repeat_high/ifeval": 169.9,
+        "base_repeat_high/mmlu": 1344.7,
+        "base_repeat_low/bfcl": 67.3,
+        "base_repeat_low/gsm8k": 59.0,
+        "base_repeat_low/ifeval": 57.5,
+        "base_repeat_low/mmlu": 440.0,
+        "generation_wall": 8211.1,
+        "server_ready": 203.4,
+        "tuned_high/bfcl": 170.2,
+        "tuned_high/gsm8k": 190.7,
+        "tuned_high/ifeval": 211.3,
+        "tuned_high/mmlu": 1760.6,
+        "tuned_low/bfcl": 93.3,
+        "tuned_low/gsm8k": 72.7,
+        "tuned_low/ifeval": 73.6,
+        "tuned_low/mmlu": 558.9,
+        "wall": 8261.3
+      },
+      "vllm": "0.34.0"
+    },
+    "sources": {
+      "bfcl": {
+        "dataset": "bfcl-eval==2026.3.23 package data (BFCL_v4), categories simple_python, multiple, parallel, parallel_multiple",
+        "licence": "Apache-2.0",
+        "scorer": "bfcl-eval==2026.3.23 eval_runner._evaluate_single_ast_entry -> ast_checker (function-calling mode)",
+        "size": 1000
+      },
+      "gsm8k": {
+        "dataset": "openai/gsm8k@740312add88f781978c0658806c59bc2815b9866",
+        "file": "main/test-00000-of-00001.parquet",
+        "licence": "MIT",
+        "scorer": "halo_planner.probes.gsm8k.grade: the number on the last `Answer:` line equals the gold number",
+        "size": 1319
+      },
+      "ifeval": {
+        "dataset": "google/IFEval@966cd89545d6b6acfd7638bc708b98261ca58e84",
+        "file": "ifeval_input_data.jsonl",
+        "licence": "Apache-2.0",
+        "scorer": "lm_eval==0.4.13 lm_eval.tasks.ifeval.utils.process_results; primary: prompt-level strict",
+        "size": 541
+      },
+      "mmlu": {
+        "dataset": "cais/mmlu@c30699e8356da336a370243923dbaf21066bb9fe",
+        "file": "all/test-00000-of-00001.parquet",
+        "licence": "MIT",
+        "scorer": "halo_planner.probes.mmlu.grade: the reply starts with the gold letter",
+        "size": 14042
+      }
+    },
+    "tag": "public_glimmer_g2s50_full",
+    "versions": {
+      "bfcl_checker_container": {
+        "bfcl-eval": "2026.3.23",
+        "numpy": "1.26.4",
+        "openai": "3.65.0",
+        "python": "3.12.3",
+        "tree_sitter": "0.21.3"
+      },
+      "job_python": "3.12.3",
+      "text_checker_container": {
+        "immutabledict": "4.3.1",
+        "langdetect": "1.0.9",
+        "lm_eval": "0.4.13",
+        "nltk": "3.10.4",
+        "numpy": "2.5.5",
+        "pyarrow": "26.0.1",
+        "python": "3.12.3"
+      }
+    },
+    "vllm": "0.34.0"
+  }
+}

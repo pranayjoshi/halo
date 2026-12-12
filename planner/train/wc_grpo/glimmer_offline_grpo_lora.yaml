@@ -1,0 +1,72 @@
+# Offline GRPO, LoRA — Muse Glimmer 30B on White Circle-scored groups (train/wc_grpo/wc.py), one GPU (H200).
+# Derived from third_party/halo/examples/grpo/offline/muse_glimmer/offline-grpo-muse-glimmer-30b-gsm8k.yaml (loss, advantage,
+# template keys) and train/inject_pairs/glimmer_dpo_lora.yaml (the LoRA block, tools and reasoning_effort columns).
+# The model is the starting adapter folded into the base on the job's disk (train/wc_grpo/hf_train_wc.py swaps the path in),
+# so with PEFT the KL reference (adapter switched off) is the starting adapter itself.
+
+# --- Model ---
+model_name_or_path: PLACEHOLDER/path/to/merged_model
+use_liger_kernel: false
+
+# --- Dataset: prompt / completions / rewards, tools as JSON text, a reasoning_effort level per row ---
+dataset:
+- PLACEHOLDER/path/to/dataset_dir
+tools_field: tools
+reasoning_effort_field: reasoning_effort
+generate_eval_examples: false
+
+# --- Chat template ---
+chat_template: jinja-templates/muse-glimmer/muse-glimmer-reasoning-effort.jinja
+force_chat_template: true
+
+# --- Offline GRPO ---
+loss_type: dapo
+advantage_method: quantile_norm
+policy_gradient_formulation: prob_weighted
+initial_min_log_prob: -0.5            # ramps to min_log_prob (-3.0) for negative-advantage tokens
+drop_degenerate_groups: true
+kl_beta: 0.05                         # k3 KL to the starting adapter (PEFT: adapter off), against drift from off-policy rows
+use_chunked_grpo_logprobs: false      # the chunked path refuses Glimmer on the merged model (declared head transform differs from the forward); full logits at 2,048 tokens fit
+
+# --- LoRA (same as glimmer_dpo_lora.yaml) ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(original_attention\.)?(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
+
+# --- Training ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 32       # 32 completion rows per update (about 5-6 groups)
+num_train_epochs: 1.0
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 1.0e-05
+weight_decay: 0.01
+lr_scheduler_type: cosine
+warmup_steps: 5
+max_grad_norm: 1.0
+seed: 42
+
+# --- Sequence lengths (truncation caps) ---
+max_prompt_length: 8192               # left-truncated; prompts with tool schemas average ~3k tokens (vLLM count), a few run past 6k
+max_completion_length: 2048
+
+# --- Output ---
+output_dir: checkpoints/offline-grpo-glimmer-wc  # the launcher overrides it
+eval_strategy: steps
+eval_steps: 20
+save_steps: 20
+save_total_limit: 6
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: none
+
+# --- Data ---
+dataloader_num_workers: 2
+remove_unused_columns: false
+dataloader_drop_last: true

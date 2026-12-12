@@ -188,7 +188,7 @@ skips them.
 `baseline/hf_judged_rehearsal.py` takes `git archive` of the committed repository, passes it through `scripts/make_fork.sh` into
 a stand-in for the fork (so our tree is under `planner/`, without `third_party/`, `data/`, `runs/` and the rest), and in a
 Hugging Face Job on one H200 starts the launch line and runs the eval command, both read out of this file, from the fork root.
-Only the adapter's Hub id is replaced by the local copy of the adapter (the Hub repositories are private until the end), and
+Only the adapter's Hub id is replaced by the local copy of the adapter (the Hub repositories were private at the time), and
 `--out` points into the job. One server per family serves the base model and the adapter, and the eval command runs once per
 model. Seed 1, whole sizes, vLLM 0.34.0 from `vllm/vllm-openai:v0.34.0`.
 
@@ -296,11 +296,11 @@ percent of attacked episodes (lower is better)
 
 ## What is not verified
 
-- Hub-id loading of our own adapters. The two repositories exist but are private until the end, so the rehearsal loaded the
-  adapters from local copies. The same launch line, with the same flags, loaded a small public LoRA by its Hub id on vLLM 0.34.0
+- Hub-id loading of our own adapters. The two repositories were private at the time of the rehearsal (they are public since
+  December 12), so it loaded the adapters from local copies. The same launch line, with the same flags, loaded a small public LoRA by its Hub id on vLLM 0.34.0
   (`--lora-modules injection-dpo=<org>/<name>`: the server downloaded it and answered a request to it; job
   `6b14f397dccc34da94573c11`, a stand-in adapter for Qwen3-4B-Instruct-2507). Not tried with the Glimmer adapter or with our own
-  repositories. A private repository would need `HF_TOKEN` in the server's environment.
+  repositories. Both hold `adapter_config.json` and `adapter_model.safetensors` at their root.
 - The eval against a base-only server. All base numbers above come from the server that also has the adapter loaded.
 - Three seeds. Only seed 1 was run in the clean-copy rehearsal. Greedy decoding makes the seeds equivalent (see "Seeds"), and the
   two Qwen runs above show how far two runs of the same command can differ.

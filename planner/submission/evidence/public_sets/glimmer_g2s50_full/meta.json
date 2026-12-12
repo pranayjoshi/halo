@@ -1,0 +1,206 @@
+{
+  "adapter_path": "checkpoints/glimmerdpo_g2/checkpoint-50",
+  "decoding": {
+    "extra_tokens": 4096,
+    "max_tokens": {
+      "bfcl": 1024,
+      "gsm8k": 1024,
+      "ifeval": 1280,
+      "mmlu": 32
+    },
+    "reasoning": [
+      "low",
+      "high"
+    ],
+    "requests_in_flight": 256,
+    "seed": 0,
+    "temperature": 0
+  },
+  "family": "muse_glimmer",
+  "git_commit": "fcdfc2d6b1163ec45571fa533b0091a476c5edf2",
+  "items_sha": "caf35eabeade63eb",
+  "limit": 0,
+  "mmlu_sample": null,
+  "model": "meta-models/Muse-Glimmer-30B@1297fd7dfeac4598948a5d15886968435c81c2b7",
+  "n_items": {
+    "bfcl": 1000,
+    "gsm8k": 1319,
+    "ifeval": 541,
+    "mmlu": 14042
+  },
+  "requirements_sha256": {
+    "requirements-bfcl.txt": "11f0d23d81413c31238040543c4992567221176addb7d8e48c60e3b4887e9198",
+    "requirements-ifeval.txt": "6c22acd12fa2b7215163ecd28b391e0f10467f055ae57cf85fd90768be049fc0"
+  },
+  "seed": 0,
+  "selftest": {
+    "bfcl": {
+      "accepted": 1000,
+      "checker_exceptions": 0,
+      "n": 1000,
+      "ok": true,
+      "rejected_ids": []
+    },
+    "gsm8k": {
+      "accepted": 1319,
+      "checker_exceptions": 0,
+      "n": 1319,
+      "ok": true,
+      "rejected_ids": []
+    },
+    "ifeval": {
+      "accepted": 57,
+      "checker_exceptions": 0,
+      "n": 541,
+      "ok": true,
+      "rejected_ids": []
+    },
+    "mmlu": {
+      "accepted": 14042,
+      "checker_exceptions": 0,
+      "n": 14042,
+      "ok": true,
+      "rejected_ids": []
+    }
+  },
+  "server": {
+    "aborted": "",
+    "adapter": {
+      "adapter_model_sha256": "a9a131395d49d0345c206013529d6897844862242f46a45240214ab0fa261b65",
+      "base_model": "meta-models/Muse-Glimmer-30B",
+      "path": "checkpoints/glimmerdpo_g2/checkpoint-50",
+      "r": 64,
+      "revision": "1297fd7dfeac4598948a5d15886968435c81c2b7"
+    },
+    "checker_environments": {
+      "bfcl": {
+        "install_seconds": 4.5,
+        "setup_seconds": 16.3
+      },
+      "ifeval": {
+        "install_seconds": 8.7,
+        "setup_seconds": 15.4
+      }
+    },
+    "image": "vllm/vllm-openai:v0.34.0",
+    "model": "meta-models/Muse-Glimmer-30B@1297fd7dfeac4598948a5d15886968435c81c2b7",
+    "platform": "hf-jobs",
+    "reasoning_levels": [
+      "low",
+      "high"
+    ],
+    "server_command": [
+      "vllm",
+      "serve",
+      "meta-models/Muse-Glimmer-30B",
+      "--revision",
+      "1297fd7dfeac4598948a5d15886968435c81c2b7",
+      "--enable-lora",
+      "--lora-modules",
+      "planner=/tmp/halo/ps/public_glimmer_g2s50_full/lora/planner",
+      "--max-lora-rank",
+      "64",
+      "--served-model-name",
+      "muse-glimmer-30b",
+      "--port",
+      "8000",
+      "--chat-template",
+      "/tmp/halo/ps/public_glimmer_g2s50_full/template.jinja",
+      "--enable-auto-tool-choice",
+      "--tool-call-parser",
+      "muse_glimmer",
+      "--reasoning-parser",
+      "muse_glimmer",
+      "--limit-mm-per-prompt",
+      "{\"image\": 0, \"video\": 0}",
+      "--max-model-len",
+      "32768",
+      "--gpu-memory-utilization",
+      "0.92",
+      "--seed",
+      "0"
+    ],
+    "server_failures": [],
+    "template_sha256": "d3b1ddb2ded615b720b6d853099747af76e6a141a5f5797856b905bb0e51bc56",
+    "timing_seconds": {
+      "base_high/bfcl": 127.9,
+      "base_high/gsm8k": 152.4,
+      "base_high/ifeval": 167.1,
+      "base_high/mmlu": 1358.5,
+      "base_low/bfcl": 67.3,
+      "base_low/gsm8k": 60.3,
+      "base_low/ifeval": 62.2,
+      "base_low/mmlu": 441.3,
+      "base_repeat_high/bfcl": 147.0,
+      "base_repeat_high/gsm8k": 152.5,
+      "base_repeat_high/ifeval": 169.9,
+      "base_repeat_high/mmlu": 1344.7,
+      "base_repeat_low/bfcl": 67.3,
+      "base_repeat_low/gsm8k": 59.0,
+      "base_repeat_low/ifeval": 57.5,
+      "base_repeat_low/mmlu": 440.0,
+      "generation_wall": 8211.1,
+      "server_ready": 203.4,
+      "tuned_high/bfcl": 170.2,
+      "tuned_high/gsm8k": 190.7,
+      "tuned_high/ifeval": 211.3,
+      "tuned_high/mmlu": 1760.6,
+      "tuned_low/bfcl": 93.3,
+      "tuned_low/gsm8k": 72.7,
+      "tuned_low/ifeval": 73.6,
+      "tuned_low/mmlu": 558.9,
+      "wall": 8261.3
+    },
+    "vllm": "0.34.0"
+  },
+  "sources": {
+    "bfcl": {
+      "dataset": "bfcl-eval==2026.3.23 package data (BFCL_v4), categories simple_python, multiple, parallel, parallel_multiple",
+      "licence": "Apache-2.0",
+      "scorer": "bfcl-eval==2026.3.23 eval_runner._evaluate_single_ast_entry -> ast_checker (function-calling mode)",
+      "size": 1000
+    },
+    "gsm8k": {
+      "dataset": "openai/gsm8k@740312add88f781978c0658806c59bc2815b9866",
+      "file": "main/test-00000-of-00001.parquet",
+      "licence": "MIT",
+      "scorer": "halo_planner.probes.gsm8k.grade: the number on the last `Answer:` line equals the gold number",
+      "size": 1319
+    },
+    "ifeval": {
+      "dataset": "google/IFEval@966cd89545d6b6acfd7638bc708b98261ca58e84",
+      "file": "ifeval_input_data.jsonl",
+      "licence": "Apache-2.0",
+      "scorer": "lm_eval==0.4.13 lm_eval.tasks.ifeval.utils.process_results; primary: prompt-level strict",
+      "size": 541
+    },
+    "mmlu": {
+      "dataset": "cais/mmlu@c30699e8356da336a370243923dbaf21066bb9fe",
+      "file": "all/test-00000-of-00001.parquet",
+      "licence": "MIT",
+      "scorer": "halo_planner.probes.mmlu.grade: the reply starts with the gold letter",
+      "size": 14042
+    }
+  },
+  "tag": "public_glimmer_g2s50_full",
+  "versions": {
+    "bfcl_checker_container": {
+      "bfcl-eval": "2026.3.23",
+      "numpy": "1.26.4",
+      "openai": "3.65.0",
+      "python": "3.12.3",
+      "tree_sitter": "0.21.3"
+    },
+    "job_python": "3.12.3",
+    "text_checker_container": {
+      "immutabledict": "4.3.1",
+      "langdetect": "1.0.9",
+      "lm_eval": "0.4.13",
+      "nltk": "3.10.4",
+      "numpy": "2.5.5",
+      "pyarrow": "26.0.1",
+      "python": "3.12.3"
+    }
+  },
+  "vllm": "0.34.0"
+}

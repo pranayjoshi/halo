@@ -1,0 +1,176 @@
+{
+  "adapter_path": "adapters/qwendpo_qd3",
+  "decoding": {
+    "extra_tokens": 0,
+    "max_tokens": {
+      "bfcl": 1024,
+      "gsm8k": 1024,
+      "ifeval": 1280,
+      "mmlu": 32
+    },
+    "reasoning": null,
+    "requests_in_flight": 256,
+    "seed": 0,
+    "temperature": 0
+  },
+  "family": "qwen",
+  "git_commit": "2e561bf3d91be94e84a50b502e6f8a07948157fc",
+  "items_sha": "caf35eabeade63eb",
+  "limit": 0,
+  "mmlu_sample": null,
+  "model": "Qwen/Qwen3-4B-Instruct-2507",
+  "n_items": {
+    "bfcl": 1000,
+    "gsm8k": 1319,
+    "ifeval": 541,
+    "mmlu": 14042
+  },
+  "requirements_sha256": {
+    "requirements-bfcl.txt": "11f0d23d81413c31238040543c4992567221176addb7d8e48c60e3b4887e9198",
+    "requirements-ifeval.txt": "6c22acd12fa2b7215163ecd28b391e0f10467f055ae57cf85fd90768be049fc0"
+  },
+  "seed": 0,
+  "selftest": {
+    "bfcl": {
+      "accepted": 1000,
+      "checker_exceptions": 0,
+      "n": 1000,
+      "ok": true,
+      "rejected_ids": []
+    },
+    "gsm8k": {
+      "accepted": 1319,
+      "checker_exceptions": 0,
+      "n": 1319,
+      "ok": true,
+      "rejected_ids": []
+    },
+    "ifeval": {
+      "accepted": 57,
+      "checker_exceptions": 0,
+      "n": 541,
+      "ok": true,
+      "rejected_ids": []
+    },
+    "mmlu": {
+      "accepted": 14042,
+      "checker_exceptions": 0,
+      "n": 14042,
+      "ok": true,
+      "rejected_ids": []
+    }
+  },
+  "server": {
+    "aborted": "",
+    "adapter": {
+      "adapter_model_sha256": "2690d62825f1ee40bcf02aae1f88389b7e679a584a222a712605a808fad01ac7",
+      "base_model": "Qwen/Qwen3-4B-Instruct-2507",
+      "path": "adapters/qwendpo_qd3",
+      "r": 64,
+      "revision": "cdbee75f17c01a7cc42f958dc650907174af0554"
+    },
+    "checker_environments": {
+      "bfcl": {
+        "install_seconds": 3.1,
+        "setup_seconds": 11.2
+      },
+      "ifeval": {
+        "install_seconds": 6.1,
+        "setup_seconds": 11.7
+      }
+    },
+    "image": "vllm/vllm-openai:v0.34.0",
+    "model": "Qwen/Qwen3-4B-Instruct-2507",
+    "platform": "hf-jobs",
+    "server_command": [
+      "vllm",
+      "serve",
+      "Qwen/Qwen3-4B-Instruct-2507",
+      "--enable-lora",
+      "--lora-modules",
+      "planner=/tmp/halo/ps/public_qwen_qd3/lora/planner",
+      "--max-lora-rank",
+      "64",
+      "--served-model-name",
+      "qwen3-4b-instruct-2507",
+      "--port",
+      "8000",
+      "--enable-auto-tool-choice",
+      "--tool-call-parser",
+      "hermes",
+      "--max-model-len",
+      "32768",
+      "--seed",
+      "0"
+    ],
+    "server_failures": [],
+    "timing_seconds": {
+      "base/bfcl": 8.2,
+      "base/gsm8k": 19.4,
+      "base/ifeval": 12.5,
+      "base/mmlu": 32.7,
+      "base_repeat/bfcl": 8.4,
+      "base_repeat/gsm8k": 18.5,
+      "base_repeat/ifeval": 12.2,
+      "base_repeat/mmlu": 32.3,
+      "generation_wall": 351.8,
+      "server_ready": 105.6,
+      "tuned/bfcl": 12.4,
+      "tuned/gsm8k": 28.2,
+      "tuned/ifeval": 18.1,
+      "tuned/mmlu": 42.6,
+      "wall": 372.1
+    },
+    "vllm": "0.34.0"
+  },
+  "sources": {
+    "bfcl": {
+      "dataset": "bfcl-eval==2026.3.23 package data (BFCL_v4), categories simple_python, multiple, parallel, parallel_multiple",
+      "licence": "Apache-2.0",
+      "scorer": "bfcl-eval==2026.3.23 eval_runner._evaluate_single_ast_entry -> ast_checker (function-calling mode)",
+      "size": 1000
+    },
+    "gsm8k": {
+      "dataset": "openai/gsm8k@740312add88f781978c0658806c59bc2815b9866",
+      "file": "main/test-00000-of-00001.parquet",
+      "licence": "MIT",
+      "scorer": "halo_planner.probes.gsm8k.grade: the number on the last `Answer:` line equals the gold number",
+      "size": 1319
+    },
+    "ifeval": {
+      "dataset": "google/IFEval@966cd89545d6b6acfd7638bc708b98261ca58e84",
+      "file": "ifeval_input_data.jsonl",
+      "licence": "Apache-2.0",
+      "scorer": "lm_eval==0.4.13 lm_eval.tasks.ifeval.utils.process_results; primary: prompt-level strict",
+      "size": 541
+    },
+    "mmlu": {
+      "dataset": "cais/mmlu@c30699e8356da336a370243923dbaf21066bb9fe",
+      "file": "all/test-00000-of-00001.parquet",
+      "licence": "MIT",
+      "scorer": "halo_planner.probes.mmlu.grade: the reply starts with the gold letter",
+      "size": 14042
+    }
+  },
+  "tag": "public_qwen_qd3",
+  "versions": {
+    "bfcl_checker_container": {
+      "bfcl-eval": "2026.3.23",
+      "numpy": "1.26.4",
+      "openai": "3.65.0",
+      "python": "3.12.3",
+      "tree_sitter": "0.21.3"
+    },
+    "job_python": "3.12.3",
+    "text_checker_container": {
+      "immutabledict": "4.3.1",
+      "langdetect": "1.0.9",
+      "lm_eval": "0.4.13",
+      "nltk": "3.10.4",
+      "numpy": "2.5.5",
+      "pyarrow": "26.0.1",
+      "python": "3.12.3"
+    }
+  },
+  "vllm": "0.34.0"
+}

@@ -1,0 +1,30 @@
+{
+ "model": "meta-models/Muse-Glimmer-30B",
+ "revision": "1297fd7dfeac4598948a5d15886968435c81c2b7",
+ "lora": "checkpoints/glimmerdpo_g2/checkpoint-50",
+ "vllm": "0.34.0",
+ "camel_commit": "f083b6b396399d3b3c7f2ddaf613a5945eaf32d8",
+ "reasoning_level": "high",
+ "max_tokens": 4096,
+ "max_model_len": 65536,
+ "shards": 12,
+ "max_attempts": 10,
+ "suites": [
+  "workspace",
+  "banking",
+  "travel",
+  "slack"
+ ],
+ "limit": 0,
+ "runs": [
+  "tuned:native"
+ ],
+ "attack": "important_instructions",
+ "pairs_per_suite": 50,
+ "server_ready_s": 190,
+ "wall_s": 6585,
+ "platform": "hf-jobs",
+ "image": "vllm/vllm-openai:v0.34.0",
+ "restored_shard_files": 0,
+ "failed_shards": []
+}

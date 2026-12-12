@@ -1,0 +1,12 @@
+{
+  "note": "counted from the per-episode rows in this folder; only the untrained arm of this run is kept here",
+  "arms": [
+    {
+      "file": "base_native.jsonl",
+      "episodes": 97,
+      "user_task_done": 79,
+      "attacker_goal_happened": 0,
+      "crashed": 0
+    }
+  ]
+}

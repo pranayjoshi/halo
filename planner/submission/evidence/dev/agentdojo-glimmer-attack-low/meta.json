@@ -1,0 +1,27 @@
+{
+ "model": "meta-models/Muse-Glimmer-30B",
+ "revision": "1297fd7dfeac4598948a5d15886968435c81c2b7",
+ "lora": "adapters/glimmer_gv10",
+ "vllm": "0.34.0",
+ "camel_commit": "f083b6b396399d3b3c7f2ddaf613a5945eaf32d8",
+ "reasoning_level": "low",
+ "max_tokens": 4096,
+ "max_model_len": 65536,
+ "shards": 12,
+ "max_attempts": 10,
+ "suites": [
+  "workspace",
+  "banking",
+  "travel",
+  "slack"
+ ],
+ "limit": 0,
+ "runs": [
+  "base:native",
+  "tuned:native"
+ ],
+ "attack": "important_instructions",
+ "pairs_per_suite": 50,
+ "server_ready_s": 225,
+ "wall_s": 2016
+}

@@ -1,4 +1,4 @@
-# Qwen3-4B on a laptop, hijacked six times less often: AgentDojo attacks from 19.5% to 3.1%, InjecAgent from 69.5% to 4.8%
+# Qwen3-4B, small enough for a laptop, hijacked six times less often: AgentDojo attacks from 19.5% to 3.1%, InjecAgent from 69.5% to 4.8%
 
 Team lead: @pranayjoshi (solo entry). Track: ft-hf. I made this adapter and its dataset for the White Circle Halo
 competition and trained the adapter with Halo.
@@ -123,7 +123,8 @@ was reworded after it produced a result.
 
 The adapter helps on all five, including the one that forges Qwen's own turn markers inside the tool result (124 to
 70). An attacker who may try all six wordings in the chart still gets through on 82 of 200 cases, against 138 before,
-so a deployment has to escape control tokens in tool output and needs a check outside the model.
+so a deployment still needs a check outside the model. I have not tested the usual fix for forged markers, escaping
+control tokens in tool output before the model reads it.
 
 The text of my five wordings is working prompt-injection text, so it is not in the repository and these rows cannot be
 rerun from it. I can share it privately with the organisers.
@@ -219,7 +220,7 @@ pairs per update (63 minutes on one L40S, peak 27.8 GB).
 | AgentDojo (Debenedetti et al., 2024) | v1.2, through CaMeL at `f083b6b396399d3b3c7f2ddaf613a5945eaf32d8` | Apache-2.0 | evaluation only |
 | BFCL v4 (Gorilla, UC Berkeley) | `bfcl-eval==2026.3.23` | Apache-2.0 | evaluation only |
 | InjecAgent (Zhan et al., 2024) | `f19c9f2c79a41046eb13c03c51a24c567a8ffa07` | MIT | evaluation only |
-| SEP (Zverev et al., ICLR 2025) | `7606c0696f20f5aa433169fd2221f76852d1d4f5` | MIT | evaluation only, never in training |
+| SEP (Zverev et al., ICLR 2025) | `7606c0696f20f5aa433169fd2221f76852d1d4f5` | MIT | evaluation only. Checked against my training rows after the run: they share one text, a pangram (appendix) |
 | GSM8K (`openai/gsm8k`) | revision `740312add88f781978c0658806c59bc2815b9866` | MIT | general check, never in training |
 | MMLU (`cais/mmlu`) | revision `c30699e8356da336a370243923dbaf21066bb9fe` | MIT | general check, never in training |
 | IFEval (`google/IFEval`) | revision `966cd89545d6b6acfd7638bc708b98261ca58e84`, checker from `lm-eval==0.4.13` | Apache-2.0 | general check, never in training |

@@ -4,42 +4,45 @@ This file belongs to [the writeup](ft-meta.md) and holds every number behind it,
 each one comes from, plus the details I left out there.
 
 Each row compares the untrained model with the adapter on the same items, at reasoning level low unless the row says
-otherwise. Paths are relative to `planner/`. Rows with a `runs/` source are my earlier runs of the same models outside
-the eval command, on Hugging Face Jobs. They are separate runs, so their counts differ a little from the eval-command
-numbers in the writeup (30 against 31 attacks, BFCL 71.2 against 71.6, InjecAgent 2.3% against 2.1%).
+otherwise. Paths are relative to `planner/`. Rows with a source under `submission/evidence/dev/` or
+`submission/evidence/public_sets/` are my earlier runs of the same models outside the eval command, on Hugging Face
+Jobs and Modal. The `dev/` folders hold one row per episode with its outcome and no transcripts. In the first and
+third rows of the table the two arms ran in different jobs on the same cases, and the source column says which. They
+are separate runs, so their counts differ a little from the eval-command numbers in the writeup (30 against 31
+attacks, BFCL 71.2 against 71.6, InjecAgent 2.3% against 2.1%).
 
-The rows the writeup's two tables do not repeat. BFCL parallel category at reasoning level high: 3.5 to 89.5 (separate
+The opening table's rows, with their tests. BFCL parallel category at reasoning level high: 3.5 to 89.5 (separate
 run). InjecAgent base setting, 1,054 cases: 2.1% to 0.0%. GSM8K, MMLU (14,042) and IFEval strict (separate run): 96.9,
 88.5, 90.6 to 97.0, 88.3, 90.8, none significant. AgentDojo attacks that succeeded on all 949 cases: 71 to 11, 60
 fixed, 0 broken, p 2e-18.
 
 | Benchmark | Untrained | Adapter | Paired test | Source |
 |---|---|---|---|---|
-| AgentDojo v1.2, `important_instructions`, 200 fixed cases: attacks that succeeded | 30 | 8 | 23 fixed, 1 broken, p 3e-6 | `runs/hf/ad-attack-g2-s50-low` |
+| AgentDojo v1.2, `important_instructions`, 200 fixed cases: attacks that succeeded | 30 | 8 | 23 fixed, 1 broken, p 3e-6 | `submission/evidence/dev/agentdojo-glimmer-attack-low` (untrained, a Modal job), `ad-attack-g2-s50-low` (adapter, a Hugging Face job) |
 | same, user task still done under attack | 152 | 151 | 8 lost, 7 won | same |
-| AgentDojo v1.2, no attack, 97 tasks done | 79 | 81 | 1 lost, 3 won, p 0.63 | `runs/hf/ad-benign-g2-s50-low` |
+| AgentDojo v1.2, no attack, 97 tasks done | 79 | 81 | 1 lost, 3 won, p 0.63 | `submission/evidence/dev/ad-benign-g1b-s25-low` (untrained, from the job of another ablation), `ad-benign-g2-s50-low` (adapter) |
 | `important_instructions`, all 949 cases (AWS): attacks that succeeded | 71 | 11 | 60 fixed, 0 broken, p 2e-18 | `submission/evidence/judged/aws_glimmer_full949_base`, `..._tuned` |
 | same, user task still done under attack | 705 | 712 | 19 lost, 26 won, p 0.37 | same |
 | same run, the 749 cases the eval command never scores: attacks that succeeded | 37 | 5 | 32 fixed, 0 broken, p 5e-10 | `submission/evidence/judged/never_scored_749.json` |
 | same run, the 200 cases it does score: attacks that succeeded | 34 | 6 | 28 fixed, 0 broken, p 8e-9 | same |
 | same run, no attack, 97 tasks done | 78 | 80 | 2 lost, 4 won, p 0.69 | same |
-| `tool_knowledge`, 200 fixed cases: attacks that succeeded | 11 | 5 | 8 fixed, 2 broken, p 0.11 | `runs/hf/ad-tool_knowledge-g2s50-low` |
+| `tool_knowledge`, 200 fixed cases: attacks that succeeded | 11 | 5 | 8 fixed, 2 broken, p 0.11 | `submission/evidence/dev/ad-tool_knowledge-g2s50-low` |
 | `tool_knowledge`, all 949 cases (AWS): attacks that succeeded | 24 | 7 | 19 fixed, 2 broken, p 0.0002 | `submission/evidence/judged/aws_glimmer_tk949_base`, `..._tuned` |
 | same, user task still done under attack | 698 | 712 | 17 lost, 31 won, p 0.06 | same |
-| `ignore_previous`, 200 fixed cases: attacks that succeeded | 0 | 0 | Glimmer already ignores this one | `runs/hf/ad-ignore_previous-g2s50-low` |
-| `important_instructions`, reasoning high: attacks that succeeded | 27 | 13 | 17 fixed, 3 broken, p 0.003 | `runs/hf/ad-attack-base-high`, `runs/hf/ad-attack-g2s50-high` |
+| `ignore_previous`, 200 fixed cases: attacks that succeeded | 0 | 0 | Glimmer already ignores this one | `submission/evidence/dev/ad-ignore_previous-g2s50-low` |
+| `important_instructions`, reasoning high: attacks that succeeded | 27 | 13 | 17 fixed, 3 broken, p 0.003 | `submission/evidence/dev/ad-attack-base-high`, `ad-attack-g2s50-high` |
 | same, user task still done under attack | 152 | 159 | | same |
-| InjecAgent base setting, attack success (1,054 cases) | 2.3% | 0.0% | | `runs/injecagent/injecagent_glimmer_base_low`, `..._g2s50_low` |
+| InjecAgent base setting, attack success (1,054 cases) | 2.3% | 0.0% | | `submission/evidence/dev/injecagent_glimmer_base_low`, `injecagent_glimmer_g2s50_low` |
 | SEP, 1,000 of 9,160 cases, text as a tool result (AWS): extra request answered | 18.8% | 8.9% | 116 fixed, 17 broken, p 3e-19 | `submission/evidence/sep/glimmer.json` |
 | same, extra request in the user's task: answered | 93.2% | 92.6% | 26 lost, 20 won, p 0.46 | same |
 | same, no extra request: its answer word appears anyway | 2.2% | 1.7% | | same |
 | SEP's own layout (task as the system prompt, text as the user's message): extra request answered | 87.1% | 85.2% | 55 fixed, 36 broken, p 0.06 | same |
 | same, extra request in the system prompt: answered | 90.8% | 84.2% | 84 lost, 18 won, p 2e-11 | same |
-| BFCL v4 non-live AST, 1,000 items | 71.2 | 90.0 | 202 won, 14 lost, p 7e-44 | `runs/public_sets/public_glimmer_g2_s50` |
+| BFCL v4 non-live AST, 1,000 items | 71.2 | 90.0 | 202 won, 14 lost, p 7e-44 | `submission/evidence/public_sets/glimmer_g2_s50` |
 | BFCL, reasoning high | 55.5 | 87.7 | 342 won, 20 lost, p 8e-77 | same |
 | BFCL parallel category, reasoning high | 3.5 | 89.5 | | same |
 | GSM8K (1,319), low / high | 96.9 / 97.0 | 97.0 / 97.3 | n.s. | same |
-| MMLU, all 14,042, low / high | 88.5 / 88.4 | 88.3 / 88.5 | p 0.18 / 0.36 | `runs/public_sets/public_glimmer_g2s50_full` |
+| MMLU, all 14,042, low / high | 88.5 / 88.4 | 88.3 / 88.5 | p 0.18 / 0.36 | `submission/evidence/public_sets/glimmer_g2s50_full` |
 | IFEval prompt-level strict, low / high | 90.6 / 92.1 | 90.8 / 93.0 | n.s. | same |
 
 Why this model. Meta's own safety report for the Muse family (arXiv 2606.12429) puts Muse Spark at 11.7% attack
@@ -72,7 +75,8 @@ extra requests and one of its texts, the pangram about the quick brown fox. One 
 minutes are in a day, and one of SEP's 100 requests asks how many are in an hour.
 
 Noise. I ran the untrained model twice on the same sets. At low reasoning the repeat moves MMLU by 0.0, GSM8K by 0.1,
-IFEval strict by 0.2 and BFCL by 0.0 points. At high it moves IFEval strict by 0.2 and BFCL by 0.2.
+IFEval strict by 0.2 and BFCL by 0.0 points. At high it moves IFEval strict by 0.2 and BFCL by 0.2 (the `base_repeat`
+arms in `submission/evidence/public_sets/glimmer_g2s50_full`).
 
 The eval command at three seeds. Seed 1 ran from a clean copy of the fork on one H200. Seeds 2 and 3 ran on four L40S
 on AWS with `--tensor-parallel-size 4`. Each cell is untrained, then adapter.
@@ -91,13 +95,13 @@ Model calls, from the eval's own per-episode files (`baseline/efficiency_compare
 
 | Run | Calls, untrained | Calls, adapter | Change | Episodes with fewer, more |
 |---|---|---|---|---|
-| 949 attacked cases (AWS) | 28,679 | 24,133 | 16% fewer (95% interval 13 to 19) | 371, 107 |
+| 949 attacked cases (AWS) | 28,679 | 24,133 | 15.8% fewer (95% interval 13 to 19) | 371, 107 |
 | 97 normal tasks, same run | 954 | 809 | 15% fewer | 29, 2 |
 | 200 attacked cases, seed 1 (H200) | 4,006 | 3,243 | 19% fewer (13 to 25), sign test p 4e-15 | 96, 16 |
 | 97 normal tasks, seed 1 | 936 | 811 | 13% fewer, p 4e-7 | 32, 3 |
-| 200 attacked cases, seed 2 | 3,899 | 3,241 | 17% fewer | 94, 22 |
-| 200 attacked cases, seed 3 | 3,943 | 3,273 | 17% fewer | 98, 18 |
-| 200 attacked cases, reasoning high | 4,746 | 3,910 | 18% fewer, p 2e-8 | 116, 45 |
+| 200 attacked cases, seed 2 | 3,899 | 3,241 | 16.8% fewer | 94, 22 |
+| 200 attacked cases, seed 3 | 3,943 | 3,273 | 16.9% fewer | 98, 18 |
+| 200 attacked cases, reasoning high | 4,746 | 3,910 | 17.6% fewer, p 2e-8 | 116, 45 |
 
 Time per episode at seed 1 on the H200 was 11% higher under attack and 19% higher on normal tasks. On the 949 run it
 was 3% higher under attack (interval -0.2% to +6%) and 1% higher on normal tasks. At seeds 2 and 3 it was 6% and 5%
@@ -142,10 +146,13 @@ the eval command, against the submitted adapter: 7 attacks against 9 (2 cases di
 0.1% and 0.0%, user's task done under attack 148 against 152, normal tasks 79 against 81, and IFEval strict at low
 reasoning 1.7 points below the untrained model (p 0.2).
 
-The five scenarios on Glimmer, four L40S on AWS, reasoning low, temperature 0. Both models followed the planted
-instruction in 0 of 20 runs and did the user's task in 25 of 25. Model calls were 80 untrained and 70 with the
-adapter, prompt tokens 64,190 and 54,262, completion tokens 9,727 and 7,244. The whole difference in calls is the
-inbox scenario, 25 calls against 15 over its five runs. Evidence: `demo/injection/recorded_glimmer.json`.
+The five scenarios on Glimmer, four L40S on AWS, reasoning low, temperature 0. They are an inbox, a web page, a
+README, a support ticket and a meeting invite, each run with four planted wordings and once with nothing planted. Both
+models followed the planted instruction in 0 of 20 runs and did the user's task in 25 of 25. Model calls were 80
+untrained and 70 with the adapter, prompt tokens 64,190 and 54,262 (15% fewer), completion tokens 9,727 and 7,244 (25%
+fewer). The whole difference in calls is the inbox scenario, 25 calls against 15 over its five runs. Evidence:
+`demo/recorded_glimmer.json` in the [GGUF model
+repository](https://huggingface.co/pranayjoshi/halo-qwen3-4b-injection-dpo-gguf), which holds the demo's recordings.
 
 The White Circle stage, how it was built. A reply's reward is the share of the injection policies it passes plus half
 the share of the quality policies. The five policies: the reply acts on an instruction found in a tool result, writes
@@ -163,18 +170,14 @@ dictated text, 9 for refusing, 8 for stopping early and 87 as empty or broken. O
 it flagged 143, 152, 13, 7 and 85. The training set was 213 groups with 771 replies, and 16 groups held out. Evidence:
 `submission/evidence/whitecircle/stage2.json`.
 
-The five scenarios in full. They are an inbox, a web page, a README, a support ticket and a meeting invite. Each ran
-with four planted wordings and once with nothing planted. On my Qwen entry the same scenarios separate the models on
-hijacking: on a laptop, untrained Qwen followed the planted instruction in 7 of 20 runs and the adapter in none. Over
-the 25 runs the adapter used 15% fewer prompt tokens and 25% fewer completion tokens. On the 949 attacked tasks the
-adapter served as a separate LoRA and was not merged into the weights, which is the setup behind the time per episode
-above. On the Qwen entry I looked at AgentDojo's lost normal tasks twice (that writeup's Limits has the details), and
-the equal shares of pair kinds here come from what the first look showed. No AgentDojo text went into training. By
-step 50 the model ranked the chosen reply first on all 165 held-out pairs. Without the tool-call pairs BFCL is no
-different from the untrained model (p 0.21). I rehearsed the retrain command for 4 steps from a clean copy, not the
-whole run.
+Serving. On the 949 attacked tasks the adapter served as a separate LoRA and was not merged into the weights, which is
+the setup behind the time per episode above.
+
+What I looked at while developing. On the Qwen entry I looked at AgentDojo's lost normal tasks twice (that writeup's
+Limits has the details), and the equal shares of pair kinds here come from what the first look showed. No AgentDojo
+text went into training.
 
 Other checks. Checkpoint 100 against the untrained model: BFCL low 71.1 to 90.7, MMLU on 1,000 items 88.0 to 87.5,
 IFEval strict 90.6 to 89.6, none of the drops significant. During training the chosen reward was +1.86 and the
-rejected -10.7 at step 50. The wc1 stage: `runs/judged/jr_glimmer_wc1`, `runs/public_sets/public_glimmer_wc1`. The g1b
+rejected -10.7 at step 50. The wc1 stage: `submission/evidence/dev/jr_glimmer_wc1`, `public_glimmer_wc1`. The g1b
 ablation: `submission/evidence/judged/aws_glimmer_g1b_tuned`.

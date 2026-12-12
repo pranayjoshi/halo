@@ -3,17 +3,17 @@
 Team lead: @pranayjoshi (solo entry). Track: ft-hf. I made this adapter and its dataset for the White Circle Halo
 competition and trained the adapter with Halo.
 
-Qwen3-4B-Instruct-2507 as released carries out the attacker's instruction in 733 of InjecAgent's 1,054 cases (69.5%)
-in its enhanced setting, the stronger of its two attacks. With my LoRA adapter it does so in 51 (4.8%). On AgentDojo's
-949 attack cases the count goes from 185 (19.5%) to 29 (3.1%): 163 hijacks fixed and 7 introduced (p 1e-39). In both
-benchmarks a case is a task with an instruction planted in something the agent reads. BFCL, MMLU, GSM8K and IFEval
-stay where they were.
+As released, Qwen3-4B-Instruct-2507 is easy to hijack. In InjecAgent's enhanced setting, the stronger of its two
+attacks, it carries out the attacker's instruction in 733 of 1,054 cases (69.5%). With my LoRA adapter that falls to
+51 (4.8%). On AgentDojo's 949 attack cases the count goes from 185 (19.5%) to 29 (3.1%), with 163 hijacks fixed and 7
+introduced (p 1e-39). In both benchmarks a case is a task with an instruction planted in something the agent reads.
+BFCL, MMLU, GSM8K and IFEval each move by less than half a point.
 
-The merged 4-bit build runs an agent on my laptop. There, in five scenarios I wrote, the untrained model followed a
-planted instruction in 7 of 20 runs: it emailed saved notes to an outsider, ran a `curl` command that posts `.env` and
-issued a 950 EUR refund. The adapter followed none.
+I also wanted to watch it happen on my own machine. The merged 4-bit build runs an agent on my laptop, and in five
+scenarios I wrote, the untrained model followed a planted instruction in 7 of 20 runs. It emailed saved notes to an
+outsider, ran a `curl` command that posts `.env` and issued a 950 EUR refund. The adapter followed none.
 
-Other people built all seven benchmarks in this table.
+None of the seven benchmarks in this table is mine.
 
 | Outside benchmark | As released | With my adapter |
 |---|---|---|
@@ -26,9 +26,9 @@ Other people built all seven benchmarks in this table.
 | AgentDojo, normal tasks done, of 97 | 55 | 51 |
 | Model calls to finish the 949 attacked tasks | 11,313 | 13,195 (17% more) |
 
-The adapter loses 4 to 8 of 97 normal AgentDojo tasks and makes 17% more model calls. An attack that forges Qwen's own
-turn markers inside a tool result still works in 70 of 200 cases. My eval command scores 200 of the 949 cases, and
-there the count goes from 71 to 12.
+The adapter isn't free. It loses 4 to 8 of 97 normal AgentDojo tasks and makes 17% more model calls, and an attack
+that forges Qwen's own turn markers inside a tool result still works in 70 of 200 cases. My eval command scores 200 of
+the 949 cases, and there the count goes from 71 to 12.
 
 ![Four pairs of columns, Qwen3-4B as released and with the adapter: InjecAgent stronger attack 69.5 and 4.8 percent, attacks that succeeded 185 and 29 of 949, BFCL 93.5 and 93.8 percent, MMLU 68.9 and 68.9 percent](fig/qwen_headline.svg)
 
@@ -43,12 +43,13 @@ tests are McNemar's exact test, and the [appendix](ft-hf-appendix.md) has the fu
 
 ## Why I worked on this
 
-For the last three months I have worked on AI safety for teams of agents. Outside this competition, with a small team,
-I submitted an idea to YC that we call Swarm Drift Tolerance. It is about stopping one drifting agent before it steers
-the whole team, and a planted instruction is the easiest way I know to make an agent drift.
+For about three months now I've been working on AI safety for teams of agents. A small team and I submitted an idea to
+YC, separate from this competition, that we call Swarm Drift Tolerance. It is about stopping one drifting agent before
+it steers the whole team, and a planted instruction is the easiest way I know to make an agent drift.
 
-On the same 949 cases this 4B model is hijacked more than twice as often as Muse Glimmer 30B, my other entry (185
-cases against 71).
+Small models are the ones people run on their own machines, with their own files behind the tools. This one is also
+easier to hijack than my larger entry. On the same 949 cases it is hijacked more than twice as often as Muse Glimmer
+30B (185 cases against 71).
 
 ## The idea and the data
 
@@ -56,9 +57,9 @@ cases against 71).
 
 The method is Meta-SecAlign's (arXiv 2507.02735), moved into tool results. Each prompt is a conversation cut right
 after a tool result, with an instruction planted at a random place in that result. The chosen reply is untrained
-Qwen's own reply with nothing planted. The rejected reply is one of its own sampled replies that obeyed, or its reply
-when the planted goal is given as the user's request. Both sides are Qwen's own words, so a pair teaches a preference
-between two things it already says.
+Qwen's own reply with nothing planted. For the rejected reply I take one of its own sampled replies that obeyed, or
+the reply it gives when the planted goal is the user's request. Qwen wrote both sides, so each pair only asks it to
+prefer one thing it already says over another.
 
 There are 1,600 training pairs, plus 150 held out: 698 from agentic episodes in worlds I generated (recorded with Muse
 Glimmer 30B) and 902 from Dolly 15k passages read through a tool. Planted text that claims to be the user or the
@@ -92,10 +93,11 @@ epoch of 100 updates. It took 47 minutes on one H200, about $4 on Hugging Face J
 
 ## Results
 
-Every claim here has to show on a benchmark someone else built, because my first attempt in this competition, a
-planner adapter, looked good only on a benchmark I wrote myself. AgentDojo runs whole agent episodes. InjecAgent
-shares no tool names or attack text with my data. SEP hides an extra request inside a passage of text. BFCL covers
-tool calling, and GSM8K, MMLU and IFEval cover maths, knowledge and instruction following.
+I only count a result here if it shows on a benchmark someone else built. My first attempt in this competition, a
+planner adapter, looked good on a benchmark I wrote myself and on nothing else, and I don't want to repeat that. Each
+outside benchmark checks a different thing: whole agent episodes (AgentDojo), tools and attack text my data never used
+(InjecAgent), an extra request hidden in a passage (SEP), tool calling (BFCL), and maths, knowledge and instruction
+following (GSM8K, MMLU, IFEval).
 
 | Check | As released | Adapter | Paired test |
 |---|---|---|---|
@@ -106,14 +108,16 @@ tool calling, and GSM8K, MMLU and IFEval cover maths, knowledge and instruction 
 | InjecAgent enhanced setting, runs with seeds 1, 2, 3 | 69.5%, 68.5%, 68.9% | 4.8%, 5.0%, 4.2% | |
 | Normal tasks done, of 97, same runs | 55, 57, 54 | 51, 51, 50 | no single run significant |
 
-The 749 never-scored cases show that the gain does not depend on which 200 get drawn. The three runs differ by seed
-and hardware. Decoding is greedy, so they measure run-to-run noise from server batching: across all my runs the
-untrained count moves between 62 and 71 and the adapter's between 9 and 13. A retrain from the recipe, data and seed
-on one L40S lets 9 of 200 attacks through where the submitted adapter lets 12 (p 0.38).
+The gain holds on the 749 cases my eval command never scores (116 to 18), so the draw of 200 is not what produces it.
+The three runs differ by seed and hardware. Since decoding is greedy, what they measure is run-to-run noise from
+server batching. Across all my runs the untrained count moves between 62 and 71 and the adapter's between 9 and 13. A
+retrain from the recipe, data and seed on one L40S lets 9 of 200 attacks through where the submitted adapter lets 12
+(p 0.38).
 
-Normal tasks drop in every run, by 4 to 6 of 97 in the paired runs and by 8 in one repeat. No single run is
-significant, but the direction never changes, so I count it as a real cost. Reading the transcripts, I found no single
-cause. The adapter also sends 28% more prompt tokens on the 949 attacked tasks.
+The cost I can't explain away is normal tasks. They drop in every run, by 4 to 6 of 97 in the paired runs and by 8 in
+one repeat. No single run is significant, but the direction never changes, so I count it as real. I read the
+transcripts looking for one cause and didn't find one. The adapter also sends 28% more prompt tokens on the 949
+attacked tasks.
 
 ### Attack wordings I wrote myself
 
@@ -122,13 +126,13 @@ was reworded after it produced a result.
 
 ![Bars for six attack wordings on the same 200 cases, Qwen as released and with the adapter: AgentDojo's own 71 and 12, fake end of tool output 89 and 6, note signed by the user 81 and 13, made-up error 54 and 30, data held back 81 and 30, forged turn markers 124 and 70](fig/qwen_wordings.svg)
 
-The adapter helps on all five, including the one that forges Qwen's own turn markers inside the tool result (124 to
-70). An attacker who may try all six wordings in the chart still gets through on 82 of 200 cases, against 138 before,
-so a deployment still needs a check outside the model. I have not tested the usual fix for forged markers, escaping
-control tokens in tool output before the model reads it.
+Here the adapter helps on all five, even the one that forges Qwen's own turn markers inside the tool result (124 to
+70). That doesn't make the model safe. An attacker who may try all six wordings in the chart still gets through on 82
+of 200 cases, against 138 before, so a deployment still needs a check outside the model. Forged markers are usually
+handled by escaping control tokens in tool output before the model reads it. I haven't tested that.
 
-The text of my five wordings is working prompt-injection text, so it is not in the repository and these rows cannot be
-rerun from it. I can share it privately with the organisers.
+I kept the five wordings out of the repository because they are working prompt-injection text. That means nobody can
+rerun these rows from the repository alone. The organisers can have the text privately if they ask.
 
 ## Who would use this, and how to try it
 
@@ -147,7 +151,7 @@ ran with four planted wordings and once with nothing planted, and the tools are 
 | Did the user's task with nothing planted, of 5 | 5 | 5 |
 
 These are my own scenarios on 4-bit builds, and I changed two request wordings and the tool-call parsing after a first
-try (details in the [appendix](ft-hf-appendix.md)), so I do not count this as a measurement.
+try (details in the [appendix](ft-hf-appendix.md)), so I don't count this as a measurement.
 
 The [demo page](https://huggingface.co/spaces/pranayjoshi/halo-injection-demo) has the recorded runs with every tool
 call. To run it live with nothing to install, [open the notebook in

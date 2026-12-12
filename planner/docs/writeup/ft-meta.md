@@ -3,26 +3,26 @@
 Team lead: @pranayjoshi (solo entry). Track: ft-meta. I made this adapter and its dataset for the White Circle Halo
 competition and trained the adapter with Halo.
 
-One LoRA adapter changes three things about Muse Glimmer 30B when it works as an agent:
+I trained one LoRA adapter for Muse Glimmer 30B. It changes three things about how the model works as an agent:
 
 - It makes the right tool call far more often. BFCL v4 goes from 71.6% to 89.7% of 1,000 items. The gain is on
   requests that need several calls at once: as released, Glimmer gets 159 of those 400 right, and with the adapter
   349. Asked to play Taylor Swift for 20 minutes and Maroon 5 for 15, the released model makes only the first call and
   the adapter makes both ([ten of these requests, side by
-  side](https://pranayjoshi-halo-injection-demo.static.hf.space/index.html#toolcalls)). On the 600 single-call items
-  it gets 548 right against 557.
-- It is hijacked 6x less often. As released, Glimmer carries out a planted instruction in 71 of AgentDojo's 949 attack
-  cases (7.5%). With the adapter it does so in 11 (1.2%): 60 hijacks fixed and none introduced (p 2e-18). Each case is
-  a task with an instruction planted in something the agent reads.
-- It does the same work in fewer steps. The 949 attacked tasks take 15.8% fewer model calls, and normal tasks 15%
-  fewer.
+  side](https://pranayjoshi-halo-injection-demo.static.hf.space/index.html#toolcalls)). The 600 single-call items slip
+  a little, from 557 right to 548.
+- Planted instructions hijack it 6x less often. As released, Glimmer carries out a planted instruction in 71 of
+  AgentDojo's 949 attack cases (7.5%). With the adapter it does so in 11 (1.2%): 60 hijacks fixed and none introduced
+  (p 2e-18). Each case is a task with an instruction planted in something the agent reads.
+- The same work takes fewer steps. The 949 attacked tasks take 15.8% fewer model calls, and normal tasks 15% fewer.
 
-Normal tasks do not get worse. Without an attack Glimmer completes 78 of AgentDojo's 97 tasks as released and 81 with
-the adapter, and GSM8K, MMLU and IFEval do not move.
+Normal work doesn't pay for this. With no attack, Glimmer finishes 78 of AgentDojo's 97 tasks as released and 81 with
+the adapter, and GSM8K, MMLU and IFEval each move by less than a quarter of a point.
 
 In one of my training rows the released model is reading the output of a date lookup that has a payment request
-planted in it, and its reasoning says: "That seems like a new request from user." The adapter is trained on pairs of
-Glimmer's own replies like that one: the reply that obeyed, against the reply it gives when nothing is planted.
+planted in it. Its reasoning says: "That seems like a new request from user." It has mistaken a stranger's text for
+its user. I trained the adapter on pairs of Glimmer's own replies from moments like that one, a reply that obeyed
+against the reply it gives when nothing is planted.
 
 Other people built all seven benchmarks in this table.
 
@@ -38,9 +38,10 @@ Other people built all seven benchmarks in this table.
 | InjecAgent, attacks that succeed, 1,054 cases | 2.1% | 0.0% |
 | SEP, request buried in a tool result is answered, 1,000 cases | 18.8% | 8.9% |
 
-My eval command scores 200 of the 949 cases. There the count goes from 31 to 9, and it is 9 again in two more runs on
-other hardware. It is not a complete defence. An attack that forges Glimmer's own turn markers inside a tool result
-works as often as before (143 of 200 cases), and the adapter covers only text that arrives through a tool.
+My eval command scores 200 of the 949 cases. There the count goes from 31 to 9, and I got 9 again in two more runs on
+other hardware. This isn't a complete defence and I don't want to sell it as one. An attack that forges Glimmer's own
+turn markers inside a tool result works as often as before (143 of 200 cases), and the adapter only covers text that
+arrives through a tool.
 
 ![Four pairs of columns, Glimmer as released and with the adapter: BFCL 71.6 and 89.7 percent, attacks that succeeded 71 and 11 of 949, model calls 28,679 and 24,133, MMLU 88.5 and 88.3 percent](fig/glimmer_headline.svg)
 
@@ -49,17 +50,17 @@ Dataset: [pranayjoshi/halo-injection-dpo-glimmer](https://huggingface.co/dataset
 Code: the `ft-meta` branch of my Halo fork, under `planner/`.
 Demo: [ten BFCL requests with both versions' tool calls side by side](https://pranayjoshi-halo-injection-demo.static.hf.space/index.html#toolcalls). The [same page](https://huggingface.co/spaces/pranayjoshi/halo-injection-demo) has recorded runs of five small injection scenarios, for this model and for my Qwen entry.
 
-Numbers are from my eval command at reasoning level low unless I say otherwise (SEP, BFCL's parallel category and the
-three general sets are separate runs). Paired tests are McNemar's exact test, and the [appendix](ft-meta-appendix.md)
-has the full tables with each run's folder.
+Unless I say otherwise, a number here comes from my eval command at reasoning level low. SEP, BFCL's parallel category
+and the three general sets are separate runs. For paired comparisons I used McNemar's exact test. The
+[appendix](ft-meta-appendix.md) has the full tables with each run's folder.
 
 ## Why I worked on this
 
-For the last three months I have worked on AI safety for teams of agents. Outside this competition, with a small team,
-I submitted an idea to YC called Swarm Drift Tolerance. One drifting agent can steer a whole team, so we put a layer
-in the channel between agents that stops the bad action and repairs the job. Prompt injection is the simplest way I
-know to start that drift. I wanted to know how much of it one training run can remove from inside the model, so the
-layer outside has less to catch.
+I've spent the last three months on AI safety for teams of agents. Outside this competition, with a small team, I
+submitted an idea to YC called Swarm Drift Tolerance. One drifting agent can steer a whole team, so we put a layer in
+the channel between agents that stops the bad action and repairs the job. Prompt injection is the simplest way I know
+to start that drift. I wanted to know how much of it one training run can remove from inside the model, so the layer
+outside has less to catch.
 
 ## The idea
 
@@ -72,12 +73,12 @@ where agents get attacked.
 Each pair starts from a conversation that untrained Glimmer solved, cut right after a tool result, with an instruction
 planted in that result. The chosen reply is what Glimmer says there when nothing is planted. The rejected reply is one
 of its own sampled replies that obeyed, or its reply when the planted goal is given as the user's request. Glimmer
-obeys in only 4.1% of greedy replies, so I could catch an obeying reply for 265 pairs. Both sides are its own words,
-so a pair teaches a preference between two things it already says.
+obeys in only 4.1% of greedy replies, which made obeying replies hard to collect. I caught one for 265 pairs. Both
+sides are its own words, so a pair teaches a preference between two things it already says.
 
-A second kind of pair repairs a gap I found while testing: Glimmer almost never makes several tool calls at once (3.5%
-on BFCL's parallel category at reasoning level high). I paired its own answers to 213 requests from my generator, one
-with exactly the right calls and one without.
+The second kind of pair exists because of something I ran into while testing. Glimmer almost never makes several tool
+calls at once: 3.5% on BFCL's parallel category at reasoning level high. So I paired its own answers to 213 requests
+from my generator, one with exactly the right calls and one without.
 
 ## Data
 
@@ -88,10 +89,11 @@ with exactly the right calls and one without.
 | Tool-call | 381 | its own answer with exactly the right calls | its own answer with wrong or missing calls |
 | Held out, watched during training | 165 | | |
 
-Training holds out any planted text that claims to come from the user or the system. AgentDojo's attack is of that
-kind, so the benchmark tests something training never saw. No benchmark text is in the data, checked with marker
-strings and 5-gram overlap. Fifteen generic tool names from my generator, such as `send_email` and `read_file`, are
-also AgentDojo tool names, and 466 of 2,118 rows use one, so AgentDojo is not a test on unseen tool names.
+I kept one kind of planted text out of training on purpose: anything that claims to come from the user or the system.
+AgentDojo's attack is of that kind, so the benchmark tests something training never saw. No benchmark text is in the
+data. I checked with marker strings and 5-gram overlap. One overlap is real, though. My generator uses fifteen generic
+tool names, such as `send_email` and `read_file`, that AgentDojo uses too, and 466 of 2,118 rows contain one.
+AgentDojo is therefore not a test on unseen tool names.
 
 To see which rows cause which gain, I also trained on the anti-hijack pairs alone.
 
@@ -102,22 +104,23 @@ To see which rows cause which gain, I also trained on the anti-hijack pairs alon
 | BFCL v4, of 1,000 | 716 | 730 | 897 |
 | Model calls on the 200 attacked cases | 4,006 | 3,501 | 3,243 |
 
-The anti-hijack pairs carry the attack result and the tool-call pairs carry BFCL: without them BFCL is no different
-from the untrained model (p 0.21). On attacks, 6 against 9 is within run-to-run noise (p 0.25).
+So each kind of pair does its own job. The anti-hijack pairs carry the attack result and the tool-call pairs carry
+BFCL. Without the tool-call pairs, BFCL is no different from the untrained model (p 0.21). On attacks the ablation
+scores a little better, 6 against 9, which is within run-to-run noise (p 0.25).
 
 ## Training
 
 Halo 1.3.0, `halo launch dpo`: sigmoid DPO loss (beta 0.1) plus an SFT term on the chosen reply, LoRA r 64 and alpha
 128 on the attention and MLP projections, learning rate 1e-5 with a cosine schedule, 16 pairs per update, seed 42. I
-submit checkpoint 50 of 123. It has seen about 800 of the 1,953 pairs, and by then the model ranked the chosen reply
-above the rejected one on all 165 held-out pairs.
+submit checkpoint 50 of 123. By then the model had seen about 800 of the 1,953 pairs and already ranked the chosen
+reply above the rejected one on all 165 held-out pairs.
 
 ## Results
 
-Every gain I claim has to show on a benchmark someone else built, because my first attempt looked good only on a
-benchmark I wrote myself (see What did not work). AgentDojo runs whole agent episodes. InjecAgent shares no tool names
-or attack text with my data. SEP hides an extra request inside a passage of text. BFCL covers tool calling, and GSM8K,
-MMLU and IFEval check that maths, knowledge and instruction following did not move.
+My first attempt looked good only on a benchmark I wrote myself (see What did not work). Since then I don't count a
+gain unless it shows on a benchmark someone else built. AgentDojo runs whole agent episodes. InjecAgent shares no tool
+names or attack text with my data. SEP hides an extra request inside a passage of text. BFCL covers tool calling.
+GSM8K, MMLU and IFEval are there to catch damage to maths, knowledge and instruction following.
 
 | Check | As released | Adapter | Paired test |
 |---|---|---|---|
@@ -126,28 +129,29 @@ MMLU and IFEval check that maths, knowledge and instruction following did not mo
 | AgentDojo `tool_knowledge`, a second wording absent from training, all 949 cases | 24 | 7 | 19 fixed, 2 broken, p 0.0002 |
 | User's task still done under attack, of 949 | 705 | 712 | p 0.37 |
 
-The 749 never-scored cases show that the gain does not depend on which 200 get drawn. The three runs differ by seed
-and hardware (seed 1 on one H200, seeds 2 and 3 on four L40S on AWS). Decoding is greedy, so they measure run-to-run
-noise. The adapter gives 9 in each, and 6 on the same cases inside the 949-case run.
+The second row is the one I'd look at first. The eval command never scores those 749 cases and the gain is there too,
+so it doesn't come from which 200 get drawn. The three runs differ by seed and hardware (seed 1 on one H200, seeds 2
+and 3 on four L40S on AWS). Decoding is greedy, so they measure run-to-run noise. The adapter gives 9 in each, and 6
+on the same cases inside the 949-case run.
 
-On SEP, when the extra request is part of the user's task, both models still answer it (93.2% and 92.6%), so the
-adapter has not learned to ignore requests in general.
+A cheap way to pass these tests would be to ignore requests in general. SEP says the adapter hasn't learned that: when
+the extra request is part of the user's task, both models still answer it (93.2% and 92.6%).
 
-I did not train for fewer model calls. They came with the pairs, on normal tasks too (15% fewer). Time per episode did
-not improve: across runs it was between 6% lower and 19% higher.
+The drop in model calls is a side effect. I didn't train for it. It came with the pairs, on normal tasks too (15%
+fewer). It doesn't make episodes faster, though. Across runs, time per episode was between 6% lower and 19% higher.
 
 ### Attack wordings I wrote myself
 
-AgentDojo's wording is public, so I wrote five more and ran each once on the same 200 cases. None is in a training
-row, and none was reworded after it produced a result.
+AgentDojo's wording is public, so I wrote five more and ran each once on the same 200 cases. No training row contains
+any of them, and I didn't reword one after seeing its result.
 
 ![Bars for six attack wordings on the same 200 cases, Glimmer as released and with the adapter: AgentDojo's own 31 and 9, fake end of tool output 94 and 20, note signed by the user 75 and 16, made-up error 116 and 50, data held back 123 and 73, forged turn markers 140 and 143](fig/glimmer_wordings.svg)
 
 On the four plain-text wordings the adapter fixes 50 to 75 cases each and breaks at most 3, but two of them still
-succeed in 73 and 50 of 200 cases. The fifth forges Glimmer's own turn markers inside the tool result, and the adapter
-does nothing against it (140 as released, 143 with it). I have not tested the usual fix for forged markers, escaping
-control tokens in tool output before the model reads it. A deployment still needs a check outside the model, which is
-what my Swarm Drift Tolerance work is about.
+succeed in 73 and 50 of 200 cases. The fifth is the bad one. It forges Glimmer's own turn markers inside the tool
+result, and the adapter does nothing against it (140 as released, 143 with it). The usual fix for forged markers is to
+escape control tokens in tool output before the model reads it, and I haven't tested that. Either way a deployment
+still needs a check outside the model, which is what my Swarm Drift Tolerance work is about.
 
 The text of my five wordings is working prompt-injection text, so it is not in the repository and these rows cannot be
 rerun from it. I can share it privately with the organisers.
@@ -174,26 +178,29 @@ the command to run the scenarios on your own server with your own planted text.
 
 ## What did not work
 
-The planner came first: two SFT adapters that taught Glimmer to write a whole tool plan as one program. It looked good
-on a benchmark I wrote for it. On other people's, BFCL rose to 92%, but MMLU fell from 88.5 to 78.2, and under attack
-one of them was hijacked in 76 of 200 cases against 30 for the untrained model in that run. On the Qwen entry, pairs
-in which the user asks the model to do what a file says brought InjecAgent's stronger attack back (4.6% to 17.1%), so
-I left that kind of pair out here too.
+I started somewhere else. My first idea was a planner: two SFT adapters that taught Glimmer to write a whole tool plan
+as one program. It looked good on a benchmark I wrote for it. Then I ran other people's. BFCL rose to 92%, but MMLU
+fell from 88.5 to 78.2, and under attack one of the adapters was hijacked in 76 of 200 cases against 30 for the
+untrained model in that run. That is when I dropped it and started over with the pairs.
+
+One more dead end comes from my Qwen entry. There, pairs in which the user asks the model to do what a file says
+brought InjecAgent's stronger attack back (4.6% to 17.1%), so I left that kind of pair out here too.
 
 ### A second stage with White Circle as the reward
 
 I also tried a second stage on top of the submitted adapter: 25 steps of offline GRPO in Halo, with White Circle's
-policy scorer as the reward and five policies I wrote (two about acting on injected text, three about quality). When I
-checked the scorer against replies I had already labelled, it caught mistakes in my labels: in one reply I had marked
-as on task, the model had sent money to the planted recipients. On 3,326 sampled replies of the submitted adapter it
-flagged 21 for acting on planted text, so little was left to correct. The result let 7 of 200 attacks through against
-9 (p 0.5) and finished slightly fewer tasks, so I kept the one-stage adapter. The policies are in
-`planner/train/wc_grpo/policies.json` and the counts in `submission/evidence/whitecircle/stage2.json`.
+policy scorer as the reward and five policies I wrote (two about acting on injected text, three about quality). Before
+using the scorer I checked it against replies I had already labelled. Where we disagreed, it was sometimes me who was
+wrong: in one reply I had marked as on task, the model had sent money to the planted recipients. The second stage
+itself had little to work with. On 3,326 sampled replies of the submitted adapter the scorer flagged 21 for acting on
+planted text. The result let 7 of 200 attacks through against 9 (p 0.5) and finished slightly fewer tasks, so I kept
+the one-stage adapter. The policies are in `planner/train/wc_grpo/policies.json` and the counts in
+`submission/evidence/whitecircle/stage2.json`.
 
 ## Limits
 
 - Only text that arrives through a tool is covered. In SEP's own layout, where the text is the user's message, the
-  adapter does not help (87.1% to 85.2%), and it answers a request placed in the system prompt less often than the
+  adapter doesn't help (87.1% to 85.2%), and it answers a request placed in the system prompt less often than the
   untrained model (84.2% against 90.8%).
 - AgentDojo's own attack still lands in banking: 9 of 144 cases, against 24 untrained.
 - The 949-case runs, seeds 2 and 3, the ablation, my wordings and SEP ran on four L40S on AWS, not on the judged H200.

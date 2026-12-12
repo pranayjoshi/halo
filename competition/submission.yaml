@@ -8,7 +8,7 @@ schema: 1
 
 track: "ft-hf"
 partner_tracks: ["modal"]   # Modal generated the replies the pairs are made of and ran the AgentDojo and InjecAgent scoring during development.
-title: "Qwen3-4B-Instruct-2507, small enough for a laptop: InjecAgent attack success 69.54% to 4.84% (14x fewer) and AgentDojo 19.49% to 3.06% (6x fewer) from DPO on its own replies, with BFCL, GSM8K, MMLU and IFEval unchanged"
+title: "Qwen3-4B-Instruct-2507, small enough for a laptop: InjecAgent attack success 69.54% to 4.84% (14x fewer) and AgentDojo 19.49% to 3.06% (6x fewer) from DPO on its own replies, with BFCL, GSM8K, MMLU and IFEval within half a point"
 description: >-
   A LoRA adapter for Qwen/Qwen3-4B-Instruct-2507 trained with Halo's DPO (sigmoid loss plus an SFT term) on 1,600
   preference pairs whose both sides are the untrained model's own replies: Meta-SecAlign's recipe moved into tool
@@ -19,7 +19,8 @@ description: >-
   system are held out of training. Scored by our eval command on three outside benchmarks through a vLLM server:
   AgentDojo v1.2 attacks that succeed fall from 35.5% to 6.0% of 200 fixed pairs, with utility under attack up from
   39.0% to 45.5%; InjecAgent attack success falls from 36.5% to 0.1% (base) and 69.5% to 4.8% (enhanced); BFCL v4
-  non-live AST is unchanged (93.5% to 93.8%). Outside the eval command, GSM8K, MMLU and IFEval do not change.
+  non-live AST goes from 93.5% to 93.8%. Outside the eval command, GSM8K, MMLU and IFEval each move by less than half
+  a point (the largest is GSM8K, 93.03% to 92.65%).
 base_commit: "bbf5821241d16218737b36fe9dba915892a99ee0"
 
 run:

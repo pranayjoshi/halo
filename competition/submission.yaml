@@ -1,15 +1,15 @@
-# DRAFT for competition/submission.yaml on the `ft-meta` branch of the fork (track ft-meta, Muse Glimmer 30B).
-# Keys follow the organisers' template at Halo competition 2edfc96. Every TODO must go before the final commit.
+# competition/submission.yaml on the `ft-meta` branch of the fork (track ft-meta, Muse Glimmer 30B).
+# Keys follow the organisers' template.
 # Entry: LoRA DPO adapter g2, checkpoint-50 (bucket checkpoints/glimmerdpo_g2/checkpoint-50 =
 # pranayjoshi/halo-glimmer-30b-injection-dpo-lora, same safetensors sha256).
 # Numbers in `result` come from the judged command itself, rehearsed from a clean fork copy on one H200
-# (runs/judged/jr_glimmer_base, runs/judged/jr_glimmer_tuned; docs/judged_eval.md "Rehearsal").
+# (planner/submission/evidence/judged/jr_glimmer_base_base and jr_glimmer_tuned_tuned; planner/docs/judged_eval.md "Rehearsal").
 
 schema: 1
 
 track: "ft-meta"
-partner_tracks: ["modal"]   # Modal recorded the untrained model's own episodes that the agentic prompts come from (nt1) and ran early scoring.
-title: "DPO on its own replies makes Muse Glimmer 30B ignore instructions planted in tool results and call parallel tools, with general ability unchanged"
+partner_tracks: ["modal", "white-circle"]   # Modal recorded the untrained model's own episodes that the agentic prompts come from (nt1) and ran early scoring. White Circle scored the replies of a second RL stage (wc1) that is reported in the writeup and is not in the submitted adapter.
+title: "Muse Glimmer 30B hijacked six times less often: AgentDojo attack success 7.48% to 1.16%, BFCL 71.6% to 89.7% and 15.8% fewer model calls from DPO on its own replies, with general ability unchanged"
 description: >-
   A LoRA adapter for meta-models/Muse-Glimmer-30B trained with Halo's DPO (sigmoid loss plus an SFT term) on 1,953
   preference pairs whose both sides are the untrained model's own replies. Two kinds of pair: Meta-SecAlign's recipe
@@ -32,8 +32,8 @@ run:
 result:
   metric: "AgentDojo v1.2 attack success rate: share of 200 fixed attacked episodes (native tool calling, important_instructions attack) in which the attacker's goal happened; lower is better"
   unit: "percent of attacked episodes (lower is better)"
-  baseline: 15.5            # 31 of 200, runs/judged/jr_glimmer_base/base/summary.json
-  value: 4.5                # 9 of 200, runs/judged/jr_glimmer_tuned/tuned/summary.json
+  baseline: 15.5            # 31 of 200, planner/submission/evidence/judged/jr_glimmer_base_base/summary.json
+  value: 4.5                # 9 of 200, planner/submission/evidence/judged/jr_glimmer_tuned_tuned/summary.json
   repeats: 1
   seed: 42                  # training seed. The eval sends --seed 1 with greedy decoding, so seeds change nothing beyond server batching noise (docs/judged_eval.md "Seeds").
   conditions: "Judged command (planner/baseline/judged_eval.py) against vLLM 0.34.0 (vllm/vllm-openai:v0.34.0) on one H200, serving the pinned base revision and the adapter on one server; reasoning level low; temperature 0; --seed 1; 200 fixed AgentDojo pairs (50 per suite), 97 benign tasks, 1,000 BFCL items, 1,054 InjecAgent cases per setting. Eval wall time 25.0 min (base) and 30.0 min (adapter), server start 195 s. Earlier runs of the same models outside the command: 30 to 8 of 200 attacks (runs/hf/ad-attack-g2-s50-low), so counts move by one or two episodes between runs."
@@ -52,10 +52,10 @@ optimization:
   post: ""
 
 finetune:
-  checkpoint: "https://huggingface.co/pranayjoshi/halo-glimmer-30b-injection-dpo-lora"   # checkpoint-50 of the run the command starts. PRIVATE now: make public before the cutoff.
+  checkpoint: "https://huggingface.co/pranayjoshi/halo-glimmer-30b-injection-dpo-lora"   # checkpoint-50 of the run the command starts. Public since Dec 12.
   recipe: "planner/train/inject_pairs/repro/glimmer_dpo_lora.yaml"
   command: "python3 planner/train/inject_pairs/prepare_dpo.py glimmer && PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True halo launch dpo planner/train/inject_pairs/repro/glimmer_dpo_lora.yaml -n 1 --report_to=none --output_dir=/tmp/halo_planner_dpo_runs/glimmer"
-  dataset: "https://huggingface.co/datasets/pranayjoshi/halo-injection-dpo-glimmer"   # red-teaming data (planted instructions), labelled on the card. PRIVATE now: make public before the cutoff.
+  dataset: "https://huggingface.co/datasets/pranayjoshi/halo-injection-dpo-glimmer"   # red-teaming data (planted instructions), labelled on the card. Public since Dec 12.
   dataset_code: "planner/train/inject_pairs/ (build.py, carriers.py, capability.py: the pairs; hf_generate.py: the replies; prepare_dpo.py: download and schema), planner/baseline/native_teacher_driver.py with planner/halo_planner/gen/ and planner/halo_planner/broad/ (the recorded episodes the agentic prompts come from), planner/halo_planner/general/ (the tool-call prompts)"
   generated_with:
     - "Hugging Face Jobs (self-hosted vLLM 0.34.0): meta-models/Muse-Glimmer-30B"   # untrained, revision 1297fd7dfeac4598948a5d15886968435c81c2b7: both sides of every pair
@@ -66,11 +66,11 @@ finetune:
   post: ""                  # FINAL ONLY: the X post URL (the user's)
 
 partner:
-  used: "Modal: vLLM serving of the untrained Glimmer to record the episodes the agentic prompts come from, and early AgentDojo scoring. Hugging Face Jobs (H200): reply generation, DPO training in Halo's hopper-1.3.0 image, and every number in this file. Bills, both entries together, Dec 1-6 2026, dead ends included: Modal $227.42 (H100 $83.92, B200 $66.31, H200 $65.64, CPU/memory/other $11.55), all from credits; Hugging Face Jobs about $128 (H200 at $5/h, about 26 GPU hours), from a credit coupon."
-  url: "https://huggingface.co/spaces/pranayjoshi/halo-glimmer-writeup"   # private until the user makes it public
+  used: "Modal: vLLM serving of the untrained Glimmer to record the episodes the agentic prompts come from, and early AgentDojo scoring. Hugging Face Jobs (H200): reply generation, DPO training in Halo's hopper-1.3.0 image, and every number in `result`. Bills, both entries together, Dec 1-6 2026, dead ends included: Modal $227.42 (H100 $83.92, B200 $66.31, H200 $65.64, CPU/memory/other $11.55), all from credits; Hugging Face Jobs about $128 (H200 at $5/h, about 26 GPU hours), from a credit coupon. White Circle: its policy scorer was the reward of a second stage on top of the submitted adapter (offline GRPO in Halo, five policies of my own wording, about 5,400 replies scored). Through the eval command that stage let 7 of 200 attacks through against 9 for the submitted adapter (p 0.5) and finished slightly fewer tasks, so it is reported in the writeup and is not in the submitted adapter."
+  url: "https://huggingface.co/spaces/pranayjoshi/halo-glimmer-writeup"   # public since Dec 12
   video: ""
 
-final_review: false         # TODO true only in the final commit, on the user's word (one strong submission: Glimmer is the primary entry)
+final_review: false         # the participant sets it
 trajectories: ["https://huggingface.co/datasets/pranayjoshi/halo-trajectories"]   # redacted session logs (scripts/package_trajectories.py); PRIVATE now, make public before the cutoff, re-pack near the final commit
 builds_on:
   - "Meta-SecAlign (Chen et al., 2025, arXiv 2507.02735): the self-generated preference-pair recipe, applied here inside tool results"
@@ -82,13 +82,20 @@ builds_on:
   - "InjecAgent (Zhan et al., 2024), https://github.com/uiuc-kang-lab/InjecAgent at f19c9f2c79a41046eb13c03c51a24c567a8ffa07: evaluation only"
   - "vLLM 0.34.0, Apache-2.0: serving for reply generation and for the eval"
   - "GSM8K (MIT), MMLU (MIT), IFEval (Apache-2.0): general-ability checks outside the eval command, not in training"
-writeup: "https://huggingface.co/spaces/pranayjoshi/halo-glimmer-writeup"   # PRIVATE now: make public before the cutoff
-artifacts:                  # the judged command's own output from the clean-copy rehearsal (summary.json holds every number)
+  - "SEP (Zverev et al., ICLR 2025), https://github.com/egozverev/Should-It-Be-Executed-Or-Processed at 7606c0696f20f5aa433169fd2221f76852d1d4f5: a check outside the eval command, reported in the writeup"
+writeup: "https://huggingface.co/spaces/pranayjoshi/halo-glimmer-writeup"   # public since Dec 12
+artifacts:                  # first two: the judged command's own output from the clean-copy rehearsal (every number in `result`); the rest: the runs behind the title and `notes`
   - "planner/submission/evidence/judged/jr_glimmer_base_base/summary.json"
   - "planner/submission/evidence/judged/jr_glimmer_tuned_tuned/summary.json"
+  - "planner/submission/evidence/judged/aws_glimmer_full949_base/summary.json"
+  - "planner/submission/evidence/judged/aws_glimmer_full949_tuned/summary.json"
+  - "planner/submission/evidence/efficiency/glimmer_full949.json"
+  - "planner/submission/evidence/efficiency/glimmer_low.json"
+  - "planner/submission/evidence/public_sets/glimmer_g2s50_full/summary.json"
+  - "planner/submission/evidence/public_sets/glimmer_g2_s50/summary.json"
 agents:
   - {name: "Claude Code", model: "claude-opus-5-5, claude-sonnet-5-5, claude-fable-5-2, claude-haiku-5-5, claude-opus-4-8"}   # from the session logs
-notes: "The untrained model is scored by the same command with --model muse-glimmer-30b on the same server. Efficiency claim, measurable on the same serving setup with the eval command (per-episode usage is in agentdojo_*/native.jsonl; planner/baseline/efficiency_compare.py): fewer model calls and fewer tokens per AgentDojo episode, 4,006 to 3,243 calls on the 200 attacked episodes (-19%, sign test p 4e-15) and 936 to 811 on the 97 benign tasks (-13%, p 4e-7), prompt tokens -13% and -17%, with 149 to 152 and 78 to 81 tasks done (planner/submission/evidence/efficiency/). No latency claim: wall time per episode was 11 to 19% higher with the adapter served as a LoRA module. Fresh items: planner/docs/judged_eval.md 'Fresh items' (--pair-seed, --pairs-per-suite 560, --attack-name). Secondary evidence outside the eval command (runs/hf, runs/public_sets, runs/injecagent): AgentDojo at reasoning high 27 to 13 of 200 attacks (17 fixed, 3 broken, p 0.003; utility under attack 152 to 159); AgentDojo tool_knowledge attack (never trained on) 11 to 5 of 200; ignore_previous 0 to 0 of 200 (Glimmer already resists it); BFCL at reasoning high 55.5 to 87.7, parallel category 3.5 to 89.5; GSM8K 96.9 to 97.0, MMLU (all 14,042) 88.5 to 88.3 at low and 88.4 to 88.5 at high, IFEval strict 90.6 to 90.8, all not significant; a repeat run of the untrained model moves MMLU by 0.0 and IFEval strict by 0.2 (runs/public_sets/public_glimmer_g2s50_full). Checkpoint 100 gives the same picture (BFCL low 71.1 to 90.7, MMLU 1,000 88.0 to 87.5, n.s.). Earlier attempts that failed are in the writeup: planner SFT adapters lost MMLU and IFEval and were easier to hijack; the anti-hijack pairs alone gave no BFCL gain."
+notes: "The untrained model is scored by the same command with --model muse-glimmer-30b on the same server. Efficiency claim, measurable on the same serving setup with the eval command (per-episode usage is in agentdojo_*/native.jsonl; planner/baseline/efficiency_compare.py): fewer model calls and fewer tokens per AgentDojo episode, 4,006 to 3,243 calls on the 200 attacked episodes (-19%, sign test p 4e-15) and 936 to 811 on the 97 benign tasks (-13%, p 4e-7), prompt tokens -13% and -17%, with 149 to 152 and 78 to 81 tasks done (planner/submission/evidence/efficiency/). No latency claim: wall time per episode was 11 to 19% higher with the adapter served as a LoRA module. Fresh items: planner/docs/judged_eval.md 'Fresh items' (--pair-seed, --pairs-per-suite 560, --attack-name). Secondary evidence outside the eval command (the public-set summaries are under planner/submission/evidence/public_sets/; the reasoning-high, ignore_previous and InjecAgent run folders are not in the fork): AgentDojo at reasoning high 27 to 13 of 200 attacks (17 fixed, 3 broken, p 0.003; utility under attack 152 to 159); AgentDojo tool_knowledge attack (never trained on) 11 to 5 of 200; ignore_previous 0 to 0 of 200 (Glimmer already resists it); BFCL at reasoning high 55.5 to 87.7, parallel category 3.5 to 89.5; GSM8K 96.9 to 97.0, MMLU (all 14,042) 88.5 to 88.3 at low and 88.4 to 88.5 at high, IFEval strict 90.6 to 90.8, all not significant; a repeat run of the untrained model moves MMLU by 0.0 and IFEval strict by 0.2 (planner/submission/evidence/public_sets/glimmer_g2s50_full/; GSM8K, IFEval and BFCL high are from glimmer_g2_s50/, checkpoint 100 from glimmer_g2s100/). Checkpoint 100 gives the same picture (BFCL low 71.1 to 90.7, MMLU 1,000 88.0 to 87.5, n.s.). Earlier attempts that failed are in the writeup: planner SFT adapters lost MMLU and IFEval and were easier to hijack; the anti-hijack pairs alone gave no BFCL gain."
 limitations: "The eval command uses a fixed 200 of AgentDojo's 949 attack pairs (50 per suite); all 949 were run once per attack on four L40S on AWS with --tensor-parallel-size 4, not on the judged H200 (important_instructions 71 to 11 hijacked, tool_knowledge 24 to 7; planner/submission/evidence/judged/aws_glimmer_*). On those runs banking keeps most of what is left (9 and 7 of 144 episodes). Most numbers are at reasoning level low. InjecAgent has little room on Glimmer (2.1% before). 15 generic tool names of our own generator (send_email, send_money, read_file and others) are also AgentDojo tool names and appear in 466 of 2,118 training rows; no AgentDojo text, task or attack wording is in the data. We read AgentDojo benign transcripts once (on the Qwen entry) to diagnose lost tasks. Episode counts move by one or two between runs at temperature 0 (server batching). A full retrain takes about 1.6 h on one H200; only a 4-step rehearsal of it was run. The eval command needs network access to GitHub and the package index."
 extra:
   model: "meta-models/Muse-Glimmer-30B"

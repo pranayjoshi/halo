@@ -13,7 +13,7 @@ fork root, sha256-checked) at /tmp/halo_planner_dpo/, where the recipe's `chat_t
 template path is resolved against /workspace, which does not hold that file.
 
 The files are checked against the row counts and sha256 below before anything is built, so a changed or partial download stops
-here. The datasets are private until the author publishes them; a read token (`HF_TOKEN` or `hf auth login`) is then needed.
+here. The datasets are public, so no token is needed.
 Needs only `huggingface_hub` and `datasets`, which Halo's image has.
 """
 

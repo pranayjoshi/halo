@@ -16,7 +16,7 @@ under "Not confirmed". The datasets and adapters are on the Hub, **private** unt
 
 1. Work from the fork root (Halo's `competition` branch at the base commit, our tree under `planner/`), on a machine with one
    H200 (Glimmer needs more than 80 GB: peak 93,994 MiB) and the Halo image `public.ecr.aws/whitecircle/halo:hopper-1.3.0`.
-2. Until the datasets are public you need a read token: `export HF_TOKEN=...` (or `hf auth login`). The base models are public.
+2. No token is needed: the datasets and the base models are public (the data step ran with no login on December 12).
 3. Run the one line for your track (below). It does two things: `prepare_dpo.py` downloads the dataset at the pinned revision,
    checks row counts and sha256, builds the `DatasetDict` with explicit Features (the same code path as our launchers; Halo
    1.3.0's DPO loader crashes when message dicts have differing keys) and saves it to `/tmp/halo_planner_dpo/<track>` (for Glimmer it also stages the chat template next to it, sha256-checked); then

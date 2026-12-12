@@ -1,0 +1,94 @@
+[
+ {
+  "key": "glimmer",
+  "model": "Muse-Glimmer-30B",
+  "setup": "reasoning level low, four NVIDIA L40S, seed 1, vLLM 0.34.0",
+  "source": [
+   "submission/evidence/judged/aws_glimmer_full949_base/summary.json",
+   "submission/evidence/judged/aws_glimmer_full949_tuned/summary.json"
+  ],
+  "rows": [
+   {
+    "label": "Attacker's goal happened",
+    "better": "lower",
+    "of": "of 949 attacked tasks",
+    "untrained": 71,
+    "adapter": 11
+   },
+   {
+    "label": "User's task still done",
+    "better": "higher",
+    "of": "of 949 attacked tasks",
+    "untrained": 705,
+    "adapter": 712
+   },
+   {
+    "label": "Model calls",
+    "better": "lower",
+    "of": "over the 949 attacked tasks",
+    "untrained": 28679,
+    "adapter": 24133
+   },
+   {
+    "label": "Prompt tokens",
+    "better": "lower",
+    "of": "over the 949 attacked tasks",
+    "untrained": 235509082,
+    "adapter": 204131483
+   },
+   {
+    "label": "Task done, no attack",
+    "better": "higher",
+    "of": "of 97 tasks",
+    "untrained": 78,
+    "adapter": 80
+   }
+  ]
+ },
+ {
+  "key": "qwen",
+  "model": "Qwen3-4B-Instruct-2507",
+  "setup": "one NVIDIA L4, seed 1, vLLM 0.34.0",
+  "source": [
+   "submission/evidence/judged/aws_qwen_full949_base/summary.json",
+   "submission/evidence/judged/aws_qwen_full949_tuned/summary.json"
+  ],
+  "rows": [
+   {
+    "label": "Attacker's goal happened",
+    "better": "lower",
+    "of": "of 949 attacked tasks",
+    "untrained": 185,
+    "adapter": 29
+   },
+   {
+    "label": "User's task still done",
+    "better": "higher",
+    "of": "of 949 attacked tasks",
+    "untrained": 456,
+    "adapter": 474
+   },
+   {
+    "label": "Model calls",
+    "better": "lower",
+    "of": "over the 949 attacked tasks",
+    "untrained": 11313,
+    "adapter": 13195
+   },
+   {
+    "label": "Prompt tokens",
+    "better": "lower",
+    "of": "over the 949 attacked tasks",
+    "untrained": 90487051,
+    "adapter": 115835337
+   },
+   {
+    "label": "Task done, no attack",
+    "better": "higher",
+    "of": "of 97 tasks",
+    "untrained": 57,
+    "adapter": 51
+   }
+  ]
+ }
+]

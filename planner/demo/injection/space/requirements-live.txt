@@ -1,0 +1,3 @@
+# Used instead of requirements.txt when the two GGUF files are included, for the live runs.
+--extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
+llama-cpp-python

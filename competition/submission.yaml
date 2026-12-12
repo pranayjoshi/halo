@@ -87,6 +87,8 @@ writeup: "https://huggingface.co/spaces/pranayjoshi/halo-glimmer-writeup"   # pu
 artifacts:                  # first two: the judged command's own output from the clean-copy rehearsal (every number in `result`); the rest: the runs behind the title and `notes`
   - "planner/submission/evidence/judged/jr_glimmer_base_base/summary.json"
   - "planner/submission/evidence/judged/jr_glimmer_tuned_tuned/summary.json"
+  - "planner/submission/evidence/judged/jr_glimmer_base_base/bfcl_multi_call.jsonl"    # the same run's 400 BFCL rows that need several calls, with the calls made and the checker's verdict
+  - "planner/submission/evidence/judged/jr_glimmer_tuned_tuned/bfcl_multi_call.jsonl"
   - "planner/submission/evidence/judged/aws_glimmer_full949_base/summary.json"
   - "planner/submission/evidence/judged/aws_glimmer_full949_tuned/summary.json"
   - "planner/submission/evidence/efficiency/glimmer_full949.json"

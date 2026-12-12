@@ -37,7 +37,7 @@ low, temperature 0, seed 1, one run each, from a clean copy of the fork.
 | InjecAgent enhanced setting, attack success, 1,054 cases, % | 0.0 | 0.0 |
 
 Outside the eval command (`notes` in the manifest): at reasoning high, attacks fall from 27 to 13 of 200; under the
-`tool_knowledge` attack, never trained on, from 11 to 5; GSM8K, MMLU and IFEval do not change significantly.
+`tool_knowledge` attack, never trained on, from 11 to 5; GSM8K, MMLU and IFEval each move by less than a quarter of a point.
 
 ## How to reproduce
 

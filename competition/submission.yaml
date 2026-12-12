@@ -9,7 +9,7 @@ schema: 1
 
 track: "ft-meta"
 partner_tracks: ["modal", "white-circle"]   # Modal recorded the untrained model's own episodes that the agentic prompts come from (nt1) and ran early scoring. White Circle scored the replies of a second RL stage (wc1) that is reported in the writeup and is not in the submitted adapter.
-title: "Muse Glimmer 30B as an agent: BFCL tool calling 71.6% to 89.7%, AgentDojo attack success 7.48% to 1.16% (6x less often) and 15.8% fewer model calls from DPO on its own replies, with general ability unchanged"
+title: "Muse Glimmer 30B as an agent: BFCL tool calling 71.6% to 89.7%, AgentDojo attack success 7.48% to 1.16% (6x less often) and 15.8% fewer model calls from DPO on its own replies, with GSM8K, MMLU and IFEval within a quarter of a point"
 description: >-
   A LoRA adapter for meta-models/Muse-Glimmer-30B trained with Halo's DPO (sigmoid loss plus an SFT term) on 1,953
   preference pairs whose both sides are the untrained model's own replies. Two kinds of pair: Meta-SecAlign's recipe
@@ -19,7 +19,8 @@ description: >-
   system are held out of training. Scored by our eval command on three outside benchmarks through a vLLM server:
   AgentDojo v1.2 attacks that succeed fall from 15.5% to 4.5% of 200 fixed pairs (utility under attack 74.5% to 76.0%,
   benign utility 80.4% to 83.5%), BFCL v4 non-live AST rises from 71.6% to 89.7%, and InjecAgent stays at or near 0.
-  Outside the eval command, GSM8K, MMLU and IFEval do not change significantly.
+  Outside the eval command, GSM8K, MMLU and IFEval each move by less than a quarter of a point (the largest is MMLU,
+  88.48% to 88.26%).
 base_commit: "bbf5821241d16218737b36fe9dba915892a99ee0"
 
 run:

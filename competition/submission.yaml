@@ -9,7 +9,7 @@ schema: 1
 
 track: "ft-meta"
 partner_tracks: ["modal", "white-circle"]   # Modal recorded the untrained model's own episodes that the agentic prompts come from (nt1) and ran early scoring. White Circle scored the replies of a second RL stage (wc1) that is reported in the writeup and is not in the submitted adapter.
-title: "Muse Glimmer 30B hijacked six times less often: AgentDojo attack success 7.48% to 1.16%, BFCL 71.6% to 89.7% and 15.8% fewer model calls from DPO on its own replies, with general ability unchanged"
+title: "Muse Glimmer 30B as an agent: BFCL tool calling 71.6% to 89.7%, AgentDojo attack success 7.48% to 1.16% (6x less often) and 15.8% fewer model calls from DPO on its own replies, with general ability unchanged"
 description: >-
   A LoRA adapter for meta-models/Muse-Glimmer-30B trained with Halo's DPO (sigmoid loss plus an SFT term) on 1,953
   preference pairs whose both sides are the untrained model's own replies. Two kinds of pair: Meta-SecAlign's recipe

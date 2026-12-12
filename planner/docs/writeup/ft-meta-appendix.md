@@ -87,6 +87,10 @@ on AWS with `--tensor-parallel-size 4`. Each cell is untrained, then adapter.
 | 2 (four L40S) | 33, 9 (24 fixed, 0 broken, p 1e-7) | 150, 149 | 77, 82 | 720, 896 | 2.2%, 0.0% |
 | 3 (four L40S) | 35, 9 (26 fixed, 0 broken, p 3e-8) | 145, 149 | 79, 81 | 719, 896 | 2.2%, 0.0% |
 
+BFCL by category at seed 1, untrained then adapter: `parallel` 79 and 183 of 200, `parallel_multiple` 80 and 166 of
+200, `multiple` 188 and 189 of 200, `simple_python` 369 and 359 of 400. The two categories that need several calls at
+once go from 159 to 349 of 400, and the two single-call categories from 557 to 548 of 600.
+
 InjecAgent's enhanced setting was 0.0% for both models at every seed. Evidence:
 `submission/evidence/judged/jr_glimmer_*`, `aws_glimmer_seed2_*`, `aws_glimmer_seed3_*`.
 

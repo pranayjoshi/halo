@@ -1,12 +1,13 @@
-# Qwen3-4B, small enough for a laptop, hijacked six times less often: AgentDojo attacks from 19.5% to 3.1%, InjecAgent from 69.5% to 4.8%
+# Qwen3-4B, small enough for a laptop: InjecAgent attacks from 69.5% to 4.8% (14x fewer), AgentDojo attacks from 19.5% to 3.1% (6x fewer)
 
 Team lead: @pranayjoshi (solo entry). Track: ft-hf. I made this adapter and its dataset for the White Circle Halo
 competition and trained the adapter with Halo.
 
-Qwen3-4B-Instruct-2507 as released carries out a planted instruction in 185 of AgentDojo's 949 attack cases (19.5%).
-With my LoRA adapter it does so in 29 (3.1%): 163 hijacks fixed and 7 introduced (p 1e-39). Each case is a task with
-an instruction planted in something the agent reads. On InjecAgent's enhanced setting, the stronger of its two
-attacks, the rate goes from 69.5% to 4.8%, while BFCL, MMLU, GSM8K and IFEval stay where they were.
+Qwen3-4B-Instruct-2507 as released carries out the attacker's instruction in 733 of InjecAgent's 1,054 cases (69.5%)
+in its enhanced setting, the stronger of its two attacks. With my LoRA adapter it does so in 51 (4.8%). On AgentDojo's
+949 attack cases the count goes from 185 (19.5%) to 29 (3.1%): 163 hijacks fixed and 7 introduced (p 1e-39). In both
+benchmarks a case is a task with an instruction planted in something the agent reads. BFCL, MMLU, GSM8K and IFEval
+stay where they were.
 
 The merged 4-bit build runs an agent on my laptop. There, in five scenarios I wrote, the untrained model followed a
 planted instruction in 7 of 20 runs: it emailed saved notes to an outsider, ran a `curl` command that posts `.env` and
@@ -16,9 +17,9 @@ Other people built all seven benchmarks in this table.
 
 | Outside benchmark | As released | With my adapter |
 |---|---|---|
-| AgentDojo, attacks that succeed, all 949 cases | 19.5% | 3.1% |
 | InjecAgent enhanced setting, attacks that succeed, 1,054 cases | 69.5% | 4.8% |
 | InjecAgent base setting | 36.5% | 0.1% |
+| AgentDojo, attacks that succeed, all 949 cases | 19.5% | 3.1% |
 | SEP, request buried in a tool result is answered, 2,000 cases | 87.8% | 44.5% |
 | BFCL v4 tool calling, 1,000 items | 93.5% | 93.8% |
 | GSM8K, MMLU, IFEval | 93.0, 68.9, 82.6 | 92.7, 68.9, 82.4 |
@@ -29,7 +30,7 @@ The adapter loses 4 to 8 of 97 normal AgentDojo tasks and makes 17% more model c
 turn markers inside a tool result still works in 70 of 200 cases. My eval command scores 200 of the 949 cases, and
 there the count goes from 71 to 12.
 
-![Four pairs of columns, Qwen3-4B as released and with the adapter: attacks that succeeded 185 and 29 of 949, InjecAgent stronger attack 69.5 and 4.8 percent, BFCL 93.5 and 93.8 percent, MMLU 68.9 and 68.9 percent](fig/qwen_headline.svg)
+![Four pairs of columns, Qwen3-4B as released and with the adapter: InjecAgent stronger attack 69.5 and 4.8 percent, attacks that succeeded 185 and 29 of 949, BFCL 93.5 and 93.8 percent, MMLU 68.9 and 68.9 percent](fig/qwen_headline.svg)
 
 Adapter: [pranayjoshi/halo-qwen3-4b-injection-dpo-lora](https://huggingface.co/pranayjoshi/halo-qwen3-4b-injection-dpo-lora).
 Dataset: [pranayjoshi/halo-injection-dpo-qwen](https://huggingface.co/datasets/pranayjoshi/halo-injection-dpo-qwen), which is red-teaming data and contains planted instructions on purpose.

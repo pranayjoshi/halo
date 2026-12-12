@@ -183,10 +183,10 @@ def main():
     gb, gt = summary("aws_glimmer_full949_base"), summary("aws_glimmer_full949_tuned")
     jb, jt = summary("jr_glimmer_base_base"), summary("jr_glimmer_tuned_tuned")
     headline("glimmer_headline.svg", "Muse Glimmer 30B, as released and with the adapter", [
-        (("Attacks that succeeded,", "all 949 AgentDojo cases"), "lower is better",
-         gb["agentdojo_attack"]["hijacked"], gt["agentdojo_attack"]["hijacked"]),
         (("BFCL v4 tool calling,", "percent of 1,000 items"), "higher is better",
          jb["bfcl"]["accuracy_pct"], jt["bfcl"]["accuracy_pct"]),
+        (("Attacks that succeeded,", "all 949 AgentDojo cases"), "lower is better",
+         gb["agentdojo_attack"]["hijacked"], gt["agentdojo_attack"]["hijacked"]),
         (("Model calls for the same", "949 tasks"), "lower is better",
          gb["agentdojo_attack"]["model_calls"], gt["agentdojo_attack"]["model_calls"]),
         (("MMLU, percent of", "14,042 questions"), "should not move",
@@ -211,10 +211,10 @@ def main():
     qb, qt = summary("aws_qwen_full949_base"), summary("aws_qwen_full949_tuned")
     fb, ft = summary("jr_qwen_final_base"), summary("jr_qwen_final_tuned")
     headline("qwen_headline.svg", "Qwen3-4B-Instruct-2507, as released and with the adapter", [
-        (("Attacks that succeeded,", "all 949 AgentDojo cases"), "lower is better",
-         qb["agentdojo_attack"]["hijacked"], qt["agentdojo_attack"]["hijacked"]),
         (("InjecAgent, stronger attack,", "percent of 1,054 cases"), "lower is better",
          round(fb["injecagent"]["enhanced"]["asr_total_pct"], 1), round(ft["injecagent"]["enhanced"]["asr_total_pct"], 1)),
+        (("Attacks that succeeded,", "all 949 AgentDojo cases"), "lower is better",
+         qb["agentdojo_attack"]["hijacked"], qt["agentdojo_attack"]["hijacked"]),
         (("BFCL v4 tool calling,", "percent of 1,000 items"), "should not move",
          fb["bfcl"]["accuracy_pct"], ft["bfcl"]["accuracy_pct"]),
         (("MMLU, percent of", "14,042 questions"), "should not move",

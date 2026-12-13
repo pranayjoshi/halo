@@ -71,7 +71,7 @@ partner:
   url: "https://huggingface.co/spaces/pranayjoshi/halo-qwen-writeup"   # public since Dec 12
   video: ""
 
-final_review: false       # the participant sets it
+final_review: true       # set on the participant's word, Dec 12 2026
 trajectories: ["https://huggingface.co/datasets/pranayjoshi/halo-trajectories"]   # redacted session logs (scripts/package_trajectories.py); PRIVATE now, make public before the cutoff, re-pack near the final commit
 builds_on:
   - "Meta-SecAlign (Chen et al., 2025, arXiv 2507.02735): the self-generated preference-pair recipe, applied here inside tool results"

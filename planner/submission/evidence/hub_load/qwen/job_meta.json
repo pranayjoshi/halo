@@ -1,0 +1,19 @@
+{
+ "tag": "hub_qwen",
+ "commit": "0eb18d92e678aa671e86ccef21927d3d282b2bb8",
+ "family": "qwen",
+ "lora": "",
+ "image": "ea10bf5f28c6",
+ "launch_line": "vllm serve Qwen/Qwen3-4B-Instruct-2507 --served-model-name qwen3-4b-instruct-2507 --port 8000 --seed 0 --max-model-len 65536 --enable-auto-tool-choice --tool-call-parser hermes --enable-lora --lora-modules injection-dpo=pranayjoshi/halo-qwen3-4b-injection-dpo-lora --max-lora-rank 64",
+ "eval_commands": {
+  "tuned": "VLLM_SERVER_URL=http://127.0.0.1:8000 python3 planner/baseline/judged_eval.py --model injection-dpo --family qwen --seed 1 --out /work/results/tuned --parts attack,benign --pairs-per-suite 2 --benign-user-tasks 2"
+ },
+ "eval_wall_seconds": {
+  "tuned": 113.6
+ },
+ "exit_codes": {
+  "tuned": 0
+ },
+ "server_ready_seconds": 150.1,
+ "job_wall_seconds": 263.7
+}

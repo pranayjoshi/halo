@@ -1,0 +1,12 @@
+# launch line as the job ran it (read out of planner/docs/judged_eval.md; only --tensor-parallel-size is added on the four-GPU machine)
+vllm serve meta-models/Muse-Glimmer-30B --revision 1297fd7dfeac4598948a5d15886968435c81c2b7 --served-model-name muse-glimmer-30b --port 8000 --seed 0 --max-model-len 65536 --gpu-memory-utilization 0.92 --chat-template planner/halo_planner/eval/templates/muse-glimmer-reasoning-effort.jinja --enable-auto-tool-choice --tool-call-parser muse_glimmer --reasoning-parser muse_glimmer --limit-mm-per-prompt '{"image":0,"video":0}' --enable-lora --lora-modules injection-dpo=pranayjoshi/halo-glimmer-30b-injection-dpo-lora --max-lora-rank 64 --tensor-parallel-size 4
+
+# vLLM server log
+(EngineCore pid=419) INFO 12-13 05:45:04 [core.py:153] Initializing a V1 LLM engine (v0.34.0) with config: model='meta-models/Muse-Glimmer-30B', speculative_config=None, tokenizer='meta-models/Muse-Gl
+(APIServer pid=164) INFO 12-13 05:49:48 [serving.py:229] Loaded new LoRA adapter: name 'injection-dpo', path 'pranayjoshi/halo-glimmer-30b-injection-dpo-lora'
+
+# eval command log
+server ready after 315s
+EVAL COMMAND (tuned):
+[judged_eval 05:49:50] server http://127.0.0.1:8000 (vLLM 0.34.0) serves ['muse-glimmer-30b', 'injection-dpo']; evaluating 'injection-dpo' as muse_glimmer at reasoning level low, seed 1
+VLLM_SERVER_URL=http://127.0.0.1:8000 python3 planner/baseline/judged_eval.py --model injection-dpo --family muse_glimmer --level low --seed 1 --out /work/results/tuned --parts attack,benign --pairs-per-suite 2 --benign-user-tasks 2

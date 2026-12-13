@@ -294,13 +294,26 @@ percent of attacked episodes (lower is better)
 `summary.json` carries the same numbers under `points[].key` (`agentdojo_attack_success_rate`, `agentdojo_utility_under_attack`,
 `agentdojo_benign_utility`, `bfcl_nonlive_ast_accuracy`, `injecagent_base_asr_total`, `injecagent_enhanced_asr_total`).
 
+## Hub-id loading of our own adapters (December 13)
+
+After both adapter repositories became public, the launch line of each family was run exactly as written above, with the
+adapter named by its Hub id, on vLLM 0.34.0 (`vllm/vllm-openai:v0.34.0`), with the code taken from the public fork's branch
+(`ft-hf` at `0eb18d9`, `ft-meta` at `4586908`) and no Hugging Face token on the machine. In both runs the server downloaded
+the adapter, logged `Loaded new LoRA adapter: name 'injection-dpo', path 'pranayjoshi/halo-...-injection-dpo-lora'`, listed
+both `--model` names, and the eval command ran against `injection-dpo` at a small size (`--parts attack,benign
+--pairs-per-suite 2 --benign-user-tasks 2`) with exit code 0 and no crashed episode.
+
+| | machine | server ready | attacked episodes, attacker's goal | user task still done |
+|---|---|---|---|---|
+| Qwen3-4B-Instruct-2507 | one L4 | 150 s | 0 of 8 | 3 of 8 |
+| Muse-Glimmer-30B | four L40S, `--tensor-parallel-size 4` added | 315 s | 0 of 8 | 7 of 8 |
+
+Eight episodes say nothing about the rates; this is a loading check. The launch line as run, the server's log lines and the
+run's `summary.json` are in `submission/evidence/hub_load/`. `baseline/aws_judged.py run --lora-hub` starts such a run, and
+`HALO_FORK_CHECKOUT=<a checkout of the fork> ... --commit <branch>` takes the code from the fork itself.
+
 ## What is not verified
 
-- Hub-id loading of our own adapters. The two repositories were private at the time of the rehearsal (they are public since
-  December 12), so it loaded the adapters from local copies. The same launch line, with the same flags, loaded a small public LoRA by its Hub id on vLLM 0.34.0
-  (`--lora-modules injection-dpo=<org>/<name>`: the server downloaded it and answered a request to it; job
-  `6b14f397dccc34da94573c11`, a stand-in adapter for Qwen3-4B-Instruct-2507). Not tried with the Glimmer adapter or with our own
-  repositories. Both hold `adapter_config.json` and `adapter_model.safetensors` at their root.
 - The eval against a base-only server. All base numbers above come from the server that also has the adapter loaded.
 - Three seeds. Only seed 1 was run in the clean-copy rehearsal. Greedy decoding makes the seeds equivalent (see "Seeds"), and the
   two Qwen runs above show how far two runs of the same command can differ.

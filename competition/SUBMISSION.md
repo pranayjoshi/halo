@@ -6,7 +6,7 @@
 - Model: meta-models/Muse-Glimmer-30B
 - Category (optimization tracks): not applicable
 - Reference row (optimization tracks): not applicable
-- Best-use tracks: modal
+- Best-use tracks: modal, white-circle
 - Team lead: @pranayjoshi
 - Branch of the public fork that holds the final code: ft-meta
 
@@ -37,7 +37,8 @@ low, temperature 0, seed 1, one run each, from a clean copy of the fork.
 | InjecAgent enhanced setting, attack success, 1,054 cases, % | 0.0 | 0.0 |
 
 Outside the eval command (`notes` in the manifest): at reasoning high, attacks fall from 27 to 13 of 200; under the
-`tool_knowledge` attack, never trained on, from 11 to 5; GSM8K, MMLU and IFEval each move by less than a quarter of a point.
+`tool_knowledge` attack, never trained on, from 11 to 5 (not significant at 200 cases, p 0.11; on all 949 cases 24 to 7,
+p 0.0002); GSM8K, MMLU and IFEval each move by less than a quarter of a point.
 
 ## How to reproduce
 

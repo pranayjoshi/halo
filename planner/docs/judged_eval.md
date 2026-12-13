@@ -185,7 +185,7 @@ skips them.
 
 ## Rehearsal: the documented commands from a clean copy, and our numbers
 
-`baseline/hf_judged_rehearsal.py` takes `git archive` of the committed repository, passes it through `scripts/make_fork.sh` into
+`baseline/hf_judged_rehearsal.py` takes `git archive` of the committed repository, passes it through `scripts/make_fork.sh` (a copy script of the development repository; it is not in the fork) into
 a stand-in for the fork (so our tree is under `planner/`, without `third_party/`, `data/`, `runs/` and the rest), and in a
 Hugging Face Job on one H200 starts the launch line and runs the eval command, both read out of this file, from the fork root.
 Only the adapter's Hub id is replaced by the local copy of the adapter (the Hub repositories were private at the time), and
@@ -193,7 +193,7 @@ Only the adapter's Hub id is replaced by the local copy of the adapter (the Hub 
 model. Seed 1, whole sizes, vLLM 0.34.0 from `vllm/vllm-openai:v0.34.0`.
 
 Glimmer at reasoning level low (adapter: `checkpoints/glimmerdpo_g2/checkpoint-50`), jobs `6b14eb6d5f905d98005ece00` (base) and
-`6b14eb745f905d98005ece20` (adapter), commit `14af47d`:
+`6b14eb745f905d98005ece20` (adapter), development-repository commit `14af47d`:
 
 | Number | Ours before (base to adapter) | Rehearsal (base to adapter) |
 |---|---|---|
@@ -205,7 +205,7 @@ Glimmer at reasoning level low (adapter: `checkpoints/glimmerdpo_g2/checkpoint-5
 | InjecAgent enhanced setting, ASR-total | not measured here | 0.0% to 0.0% |
 
 Qwen3-4B (adapter: `adapters/qwendpo_qd3`), one job serving both and running the eval command twice, `6b14ee85dccc34da94572dd2`,
-commit `946eeb3` (an earlier run of the same commands with 16 attack shards, `6b14e997dccc34da94571ed8`, is in the last column):
+development-repository commit `946eeb3` (an earlier run of the same commands with 16 attack shards, `6b14e997dccc34da94571ed8`, is in the last column):
 
 | Number | Ours before (base to adapter) | Rehearsal (base to adapter) | Earlier rehearsal run |
 |---|---|---|---|
@@ -238,8 +238,7 @@ It needs network access to GitHub (`codeload.github.com`), to the Python package
 
 ## Manifest values
 
-These are the strings to copy into `submission/ft-hf/submission.yaml` (Qwen) and `submission/ft-meta/submission.yaml`
-(Glimmer). Nothing here has been put into those files.
+These are the strings in `competition/submission.yaml` of each branch (Qwen on `ft-hf`, Glimmer on `ft-meta`).
 
 `finetune.eval_command`, Qwen track (the judges change `--model` for the base model and `--seed` for each seed):
 
@@ -265,7 +264,9 @@ Glimmer (run from the fork root; the template is in our folder):
 vllm serve meta-models/Muse-Glimmer-30B --revision 1297fd7dfeac4598948a5d15886968435c81c2b7 --served-model-name muse-glimmer-30b --port 8000 --seed 0 --max-model-len 65536 --gpu-memory-utilization 0.92 --chat-template planner/halo_planner/eval/templates/muse-glimmer-reasoning-effort.jinja --enable-auto-tool-choice --tool-call-parser muse_glimmer --reasoning-parser muse_glimmer --limit-mm-per-prompt '{"image":0,"video":0}' --enable-lora --lora-modules injection-dpo=pranayjoshi/halo-glimmer-30b-injection-dpo-lora --max-lora-rank 64
 ```
 
-Server image: `vllm/vllm-openai:v0.34.0` (Docker Hub). Server address for the eval: `http://127.0.0.1:8000`, no API key. The base model is
+Server image: `vllm/vllm-openai:v0.34.0` (Docker Hub), image index digest
+`sha256:20fdb089454afbb324efa4110a2c025ff7b27cc1a086e07aa580b18df8ad1ce1` (pull it as `vllm/vllm-openai:v0.34.0@sha256:20fdb089454afbb324efa4110a2c025ff7b27cc1a086e07aa580b18df8ad1ce1`; the tag was last pushed on
+November 16, before any of our runs, and the December 13 runs logged this digest). Server address for the eval: `http://127.0.0.1:8000`, no API key. The base model is
 `--model qwen3-4b-instruct-2507` (Qwen) or `--model muse-glimmer-30b` (Glimmer); the adapter is `--model injection-dpo` on
 both.
 
@@ -315,8 +316,10 @@ run's `summary.json` are in `submission/evidence/hub_load/`. `baseline/aws_judge
 ## What is not verified
 
 - The eval against a base-only server. All base numbers above come from the server that also has the adapter loaded.
-- Three seeds. Only seed 1 was run in the clean-copy rehearsal. Greedy decoding makes the seeds equivalent (see "Seeds"), and the
-  two Qwen runs above show how far two runs of the same command can differ.
+- Three seeds on the judged H200. The clean-copy rehearsal ran seed 1 only. Seeds 2 and 3 of the same command, at whole size,
+  ran on AWS (one L4 for Qwen, four L40S for Glimmer). Attacks of 200, seeds 1, 2, 3: Qwen 71, 62, 71 untrained and 12, 9, 10
+  with the adapter; Glimmer 31, 33, 35 and 9, 9, 9 (`submission/evidence/judged/aws_*_seed2_*`, `aws_*_seed3_*`). Greedy
+  decoding makes the seeds equivalent (see "Seeds"); the spread is what two runs of one command differ by.
 - Other Glimmer levels (`--level medium|high|xhigh`) were not run; the code path is the same, and all our Glimmer numbers are at low.
 - The judges' machine. The rehearsal ran the eval as root inside the vLLM image, with a fast package mirror. The eval needs
   `uv` or `pip` to be able to install packages, network access (GitHub, the package index, PyTorch's CPU wheel index) and
@@ -324,7 +327,8 @@ run's `summary.json` are in `submission/evidence/hub_load/`. `baseline/aws_judge
   `python:3.12-slim` image against a stand-in server (`baseline/judged_fake_server.py`; installs and plumbing only, the numbers
   are meaningless), for both families. A machine with few CPU cores will be slower to run 32 AgentDojo processes at once.
 - `--api-key`. The eval's use of `VLLM_API_KEY` is tested against the stand-in server only, not against vLLM.
-- The fork. The copy was made by `scripts/make_fork.sh` into an empty stand-in for the fork, not into a checkout of the Halo
+- The fork. In the rehearsal the copy was made by `scripts/make_fork.sh` into an empty stand-in for the fork (the December 13
+  loading check above took the code from the public fork's own branches), not into a checkout of the Halo
   fork, and run in the vLLM image, not in Halo's own image.
 - The rehearsed commit also contained other work in the repository at that time (the archive is of the whole commit); nothing
   in it is read by this command.

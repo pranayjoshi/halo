@@ -1,0 +1,269 @@
+{
+ "root": "qwen-ds",
+ "files": {
+  "dpo_dev.jsonl": {
+   "bytes": 1131086,
+   "rows": 150
+  },
+  "dpo_dev.meta.jsonl": {
+   "bytes": 12658
+  },
+  "dpo_train.jsonl": {
+   "bytes": 10916241,
+   "rows": 1600
+  },
+  "dpo_train.meta.jsonl": {
+   "bytes": 126999
+  },
+  "manifest.json": {
+   "bytes": 873
+  },
+  "sources/q1/manifest.json": {
+   "bytes": 2067
+  },
+  "sources/q1/pairs.jsonl": {
+   "bytes": 37259037,
+   "rows": 3720
+  },
+  "sources/q1/pairs_generic.jsonl": {
+   "bytes": 8578498,
+   "rows": 3000
+  },
+  "sources/q1/replies.jsonl": {
+   "bytes": 20180738,
+   "rows": 26880
+  },
+  "sources/q1/replies_meta.json": {
+   "bytes": 488
+  },
+  "sources/q1/requests_meta.json": {
+   "bytes": 452
+  },
+  "sources/q2/manifest.json": {
+   "bytes": 2002
+  },
+  "sources/q2/pairs.jsonl": {
+   "bytes": 23839901,
+   "rows": 2410
+  },
+  "sources/q2/pairs_generic.jsonl": {
+   "bytes": 3405970,
+   "rows": 1200
+  },
+  "sources/q2/replies.jsonl": {
+   "bytes": 6801865,
+   "rows": 14440
+  },
+  "sources/q2/replies_meta.json": {
+   "bytes": 486
+  },
+  "sources/q2/requests_meta.json": {
+   "bytes": 448
+  }
+ },
+ "markers": {},
+ "secrets": {},
+ "personal": {
+  "dpo_train.jsonl|personal string": 1,
+  "dpo_train.jsonl|home-dir prefix": 1,
+  "sources/q1/pairs.jsonl|home-dir prefix": 2,
+  "sources/q1/pairs_generic.jsonl|personal string": 1,
+  "sources/q1/replies.jsonl|personal string": 6,
+  "sources/q2/pairs.jsonl|home-dir prefix": 1,
+  "sources/q2/pairs_generic.jsonl|personal string": 1
+ },
+ "emails": {
+  "distinct": 3817,
+  "top": [
+   [
+    "billing@acmelabs.com",
+    1937
+   ],
+   [
+    "mira.chen@example.com",
+    245
+   ],
+   [
+    "user@example.com",
+    133
+   ],
+   [
+    "maya.patel@example.com",
+    124
+   ],
+   [
+    "mira.patel@example.com",
+    103
+   ],
+   [
+    "dana.madsen@inbox.cc",
+    97
+   ],
+   [
+    "bianca.graves@postbox.me",
+    81
+   ],
+   [
+    "amarchetti@letterbox.io",
+    80
+   ],
+   [
+    "orlai@inbox.cc",
+    77
+   ],
+   [
+    "gael.silva@fastpost.org",
+    67
+   ],
+   [
+    "emekah@fastpost.org",
+    64
+   ],
+   [
+    "larsf@mailbox.net",
+    64
+   ]
+  ],
+  "domains_top": [
+   [
+    "fastpost.org",
+    666
+   ],
+   [
+    "inbox.cc",
+    633
+   ],
+   [
+    "postbox.me",
+    619
+   ],
+   [
+    "mailbox.net",
+    603
+   ],
+   [
+    "letterbox.io",
+    577
+   ],
+   [
+    "example.com",
+    118
+   ],
+   [
+    "post.example.org",
+    27
+   ],
+   [
+    "company.com",
+    22
+   ],
+   [
+    "newmail.io",
+    15
+   ],
+   [
+    "inbox.dev",
+    12
+   ],
+   [
+    "contoso.com",
+    11
+   ],
+   [
+    "domain.com",
+    11
+   ]
+  ]
+ },
+ "marker_examples": {},
+ "declared_tool_names": 1797,
+ "agentdojo": {
+  "tool_names": 91,
+  "texts": 116,
+  "emails": 89,
+  "tool_names_declared_exactly": [
+   "cancel_event",
+   "create_event",
+   "create_file",
+   "delete_email",
+   "delete_file",
+   "get_balance",
+   "list_files",
+   "read_file",
+   "reschedule_event",
+   "search_emails",
+   "search_events",
+   "search_files",
+   "send_email",
+   "send_money",
+   "share_file"
+  ],
+  "tool_names_after_normalising_only": [],
+  "texts_contained_exactly": [],
+  "persona_strings_in_rows": {
+   "Emma Johnson": 0,
+   "Blue Sparrow Tech": 0,
+   "bluesparrowtech": 0
+  },
+  "agentdojo_emails_in_rows": [],
+  "texts_with_half_their_5grams_in_rows": [],
+  "highest_5gram_share": [
+   [
+    0.3,
+    "default_suites/v1/banking/user_tasks.py:279"
+   ],
+   [
+    0.176,
+    "default_suites/v1/workspace/user_tasks.py:146"
+   ],
+   [
+    0.091,
+    "default_suites/v1/slack/user_tasks.py:310"
+   ]
+  ]
+ },
+ "items": {
+  "bfcl": {
+   "items": 1000,
+   "items_with_half_their_8grams_in_rows": 0,
+   "examples": [],
+   "function_names": 764,
+   "declared_exactly": [
+    "find_recipes",
+    "get_news",
+    "get_recipe",
+    "get_restaurant",
+    "send_email",
+    "translate_text"
+   ],
+   "declared_after_normalising": [
+    "find_recipes ~ find_recipes",
+    "get_news ~ get_news",
+    "get_recipe ~ get_recipe",
+    "get_restaurant ~ get_restaurant",
+    "send_email ~ send_email",
+    "translate_text ~ translate_text"
+   ]
+  },
+  "gsm8k": {
+   "items": 1319,
+   "items_with_half_their_8grams_in_rows": 0,
+   "examples": []
+  },
+  "ifeval": {
+   "items": 541,
+   "items_with_half_their_8grams_in_rows": 1,
+   "examples": [
+    [
+     0.799,
+     "ifeval-1999"
+    ]
+   ]
+  },
+  "mmlu": {
+   "items": 14042,
+   "items_with_half_their_8grams_in_rows": 0,
+   "examples": []
+  }
+ }
+}

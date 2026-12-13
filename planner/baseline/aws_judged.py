@@ -263,11 +263,13 @@ shutdown -h now
 """
 
 
-def render_job_sh(tag: str, family: str, runs: str, lora: str, eval_args: str, commit: str, seed: int | None) -> str:
+def render_job_sh(tag: str, family: str, runs: str, lora: str, eval_args: str, commit: str, seed: int | None, lora_hub: bool = False) -> str:
     inner = ["planner/baseline/hf_judged_rehearsal.py", "_job", "--tag", tag, f"--family={family}", f"--runs={runs}", f"--lora={lora}",
              f"--eval-args={eval_args}", f"--commit={commit}"]  # fmt: skip
     if seed is not None:
         inner.append(f"--seed={seed}")
+    if lora_hub:
+        inner.append("--lora-hub")
     return (f"set -ex; mkdir -p /work/fork; tar xzf /outputs/code/{tag}/fork.tgz -C /work/fork; cd /work/fork; "
             "exec python3 " + " ".join(shlex.quote(x) for x in inner))  # fmt: skip
 
@@ -359,8 +361,10 @@ def cmd_run(a: argparse.Namespace) -> None:
         if a.lora:
             raise SystemExit("--lora and --lora-local are two sources of the same adapter: give one")
         a.lora = f"adapters/local_{a.tag}"  # where the job finds it under /outputs
-    if "tuned" in runs and not a.lora:
-        raise SystemExit("a tuned run needs --lora (a path in hf://buckets/pranayjoshi/halo-runs) or --lora-local (a folder, or an s3:// prefix of our bucket)")
+    if a.lora_hub and a.lora:
+        raise SystemExit("--lora-hub serves the adapter named in the doc's launch line: give no --lora or --lora-local with it")
+    if "tuned" in runs and not a.lora and not a.lora_hub:
+        raise SystemExit("a tuned run needs --lora (a path in hf://buckets/pranayjoshi/halo-runs), --lora-local (a folder, or an s3:// prefix of our bucket) or --lora-hub")
     if not SAFE_ARGS.match(a.eval_args):
         raise SystemExit("--eval-args has characters outside letters, digits and _ , . / = : -")
     if launch_file(a.tag).exists() and not a.force:
@@ -418,7 +422,8 @@ def launch(a: argparse.Namespace, sha: str, hr: float, expected: float, worst: f
     whether an input tarball (in/<tag>/adapter.tgz, unpacked into /data/outputs) was uploaded, and extra keys for aws_launch.json."""
     ami = aws("ssm", "get-parameter", "--name", AMI_PARAM, "--query", "Parameter.Value", "--output", "text").stdout.strip()
     if job_sh is None:
-        job_sh = render_job_sh(a.tag, a.family, ",".join(runs), a.lora.strip("/") if a.lora else "", a.eval_args, sha, a.seed)
+        job_sh = render_job_sh(a.tag, a.family, ",".join(runs), a.lora.strip("/") if a.lora else "", a.eval_args, sha, a.seed,
+                               lora_hub=getattr(a, "lora_hub", False))
     if has_input is None:
         has_input = bool(a.lora)
     subnets = {s["AvailabilityZone"]: s["SubnetId"] for s in aws_json("ec2", "describe-subnets", "--filters", "Name=default-for-az,Values=true")["Subnets"]}  # type: ignore[index]
@@ -461,7 +466,7 @@ def launch(a: argparse.Namespace, sha: str, hr: float, expected: float, worst: f
             time.sleep(45)
     rec = {"tag": a.tag, "instance_id": inst["InstanceId"], "instance_type": a.instance_type, "az": inst["Placement"]["AvailabilityZone"], "ami": ami,
            "launched_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "commit": sha, "family": a.family, "runs": runs,
-           "spot": a.spot, "lora": a.lora, "eval_args": a.eval_args, "max_model_len": a.max_model_len, "tensor_parallel": a.tp, "max_hours": a.max_hours, "gpu_memory_utilization": a.gpu_util,
+           "spot": a.spot, "lora": a.lora, "lora_hub": getattr(a, "lora_hub", False), "eval_args": a.eval_args, "max_model_len": a.max_model_len, "tensor_parallel": a.tp, "max_hours": a.max_hours, "gpu_memory_utilization": a.gpu_util,
            "volume_gb": a.volume_gb, "hourly_usd": round(hr, 3), "expected_cost": round(expected, 2), "worst_case_cost": round(worst, 2),
            "actual_cost": None, "image": image, **(record or {})}  # fmt: skip
     launch_file(a.tag).parent.mkdir(parents=True, exist_ok=True)
@@ -591,6 +596,7 @@ def main() -> None:
     r.add_argument("--lora", default="", help="adapter path in hf://buckets/pranayjoshi/halo-runs (adapters/... or checkpoints/...)")
     r.add_argument("--eval-args", default="", help="flags appended to each eval command")
     r.add_argument("--lora-local", default="", help="the adapter as a local folder, or an s3:// prefix of our bucket, instead of --lora (e.g. runs/judged/<train tag>/adapter)")
+    r.add_argument("--lora-hub", action="store_true", help="serve the adapter by the Hub id in the doc's launch line, unchanged (what a judge runs)")
     r.add_argument("--seed", type=int, default=None)
     r.add_argument("--commit", default="HEAD")
     r.add_argument("--instance-type", default="p5.4xlarge", choices=sorted(PRICE))

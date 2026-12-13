@@ -88,6 +88,11 @@ def check_tag(tag: str) -> None:
 def build_fork_tarball(dest: pathlib.Path, commit: str) -> str:
     """HEAD (or `commit`) through scripts/make_fork.sh into a stand-in fork; the planner/ folder as a tarball. Returns the commit."""
     env = {k: v for k, v in os.environ.items() if k != "SDKROOT"}
+    real = os.environ.get("HALO_FORK_CHECKOUT", "")
+    if real:  # a checkout of the fork itself: `commit` is a branch or commit there, and its planner/ folder is taken as committed
+        sha = subprocess.run(["git", "-C", real, "rev-parse", "--verify", f"{commit}^{{commit}}"], text=True, capture_output=True, check=True, env=env).stdout.strip()
+        subprocess.run(["git", "-C", real, "archive", "--format=tar.gz", "-o", str(dest), sha, "planner"], check=True, env=env)
+        return sha
     sha = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--verify", f"{commit}^{{commit}}"], text=True, capture_output=True, check=True, env=env).stdout.strip()
     with tempfile.TemporaryDirectory() as tmp:
         fork = pathlib.Path(tmp) / "fork"
@@ -218,6 +223,8 @@ def job_run(a: argparse.Namespace) -> None:
     if a.fake:
         served = re.search(r"--model (\S+)", evals["base"]).group(1)
         launch = f"python3 planner/baseline/judged_fake_server.py --model {served} --root {ROOTS[a.family]} --port 8000"
+    elif a.lora_hub:
+        pass  # the launch line exactly as documented: vLLM downloads the adapter by the Hub id written in it
     elif a.lora:
         adapter = pathlib.Path(WORK) / "lora" / "injection-dpo"
         adapter.parent.mkdir(parents=True, exist_ok=True)
@@ -300,6 +307,7 @@ def main() -> None:
         sp.add_argument("--family", default="qwen", choices=["qwen", "muse_glimmer"])
         sp.add_argument("--runs", default="base,tuned", help="base, tuned or base,tuned (one eval command each, one server)")
         sp.add_argument("--lora", default="", help="bucket path of the adapter (adapters/... or checkpoints/...)")
+        sp.add_argument("--lora-hub", action="store_true", help="serve the adapter by the Hub id in the doc's launch line, unchanged (the repositories are public)")
         sp.add_argument("--seed", type=int, default=None, help="replaces the --seed of the doc's eval commands")
         sp.add_argument("--eval-args", default="", help="flags appended to every eval command (smoke sizes)")
         sp.add_argument("--fake", action="store_true", help="a stand-in server instead of vLLM (plumbing test, no GPU)")

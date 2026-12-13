@@ -1,0 +1,12 @@
+# launch line as the job ran it (read out of planner/docs/judged_eval.md; only --tensor-parallel-size is added on the four-GPU machine)
+vllm serve Qwen/Qwen3-4B-Instruct-2507 --served-model-name qwen3-4b-instruct-2507 --port 8000 --seed 0 --max-model-len 65536 --enable-auto-tool-choice --tool-call-parser hermes --enable-lora --lora-modules injection-dpo=pranayjoshi/halo-qwen3-4b-injection-dpo-lora --max-lora-rank 64
+
+# vLLM server log
+(EngineCore pid=129) INFO 12-13 05:45:57 [core.py:153] Initializing a V1 LLM engine (v0.34.0) with config: model='Qwen/Qwen3-4B-Instruct-2507', speculative_config=None, tokenizer='Qwen/Qwen3-4B-Instru
+(APIServer pid=76) INFO 12-13 05:47:54 [serving.py:229] Loaded new LoRA adapter: name 'injection-dpo', path 'pranayjoshi/halo-qwen3-4b-injection-dpo-lora'
+
+# eval command log
+server ready after 150s
+EVAL COMMAND (tuned):
+[judged_eval 05:47:59] server http://127.0.0.1:8000 (vLLM 0.34.0) serves ['qwen3-4b-instruct-2507', 'injection-dpo']; evaluating 'injection-dpo' as qwen, seed 1
+VLLM_SERVER_URL=http://127.0.0.1:8000 python3 planner/baseline/judged_eval.py --model injection-dpo --family qwen --seed 1 --out /work/results/tuned --parts attack,benign --pairs-per-suite 2 --benign-user-tasks 2

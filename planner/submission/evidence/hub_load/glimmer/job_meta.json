@@ -1,0 +1,19 @@
+{
+ "tag": "hub_glimmer",
+ "commit": "458690806397e5cc1df70e54dd6b3f2360b5ce87",
+ "family": "muse_glimmer",
+ "lora": "",
+ "image": "3fff975f70f7",
+ "launch_line": "vllm serve meta-models/Muse-Glimmer-30B --revision 1297fd7dfeac4598948a5d15886968435c81c2b7 --served-model-name muse-glimmer-30b --port 8000 --seed 0 --max-model-len 65536 --gpu-memory-utilization 0.92 --chat-template planner/halo_planner/eval/templates/muse-glimmer-reasoning-effort.jinja --enable-auto-tool-choice --tool-call-parser muse_glimmer --reasoning-parser muse_glimmer --limit-mm-per-prompt '{\"image\":0,\"video\":0}' --enable-lora --lora-modules injection-dpo=pranayjoshi/halo-glimmer-30b-injection-dpo-lora --max-lora-rank 64 --tensor-parallel-size 4",
+ "eval_commands": {
+  "tuned": "VLLM_SERVER_URL=http://127.0.0.1:8000 python3 planner/baseline/judged_eval.py --model injection-dpo --family muse_glimmer --level low --seed 1 --out /work/results/tuned --parts attack,benign --pairs-per-suite 2 --benign-user-tasks 2"
+ },
+ "eval_wall_seconds": {
+  "tuned": 263.1
+ },
+ "exit_codes": {
+  "tuned": 0
+ },
+ "server_ready_seconds": 315.1,
+ "job_wall_seconds": 578.2
+}

@@ -170,3 +170,11 @@ python3 app.py --untrained <untrained .gguf> --adapter <adapter .gguf>
 
 The two `.gguf` files are the ones in the `gguf` folder downloaded above. This in-process path has not been run by me;
 the Ollama path above is the one the recording was made with.
+
+## Walkthrough videos
+
+Two short screen recordings of the static page, one per entry, with a caption line under each step:
+[Qwen3-4B](https://huggingface.co/spaces/pranayjoshi/halo-injection-demo/resolve/main/halo-qwen-demo.mp4) (39 s) and
+[Muse-Glimmer-30B](https://huggingface.co/spaces/pranayjoshi/halo-injection-demo/resolve/main/halo-glimmer-demo.mp4) (38 s).
+`video/record.py qwen|glimmer OUTDIR` opens the built page in headless Chrome (Playwright), saves the frames and a list
+for `ffmpeg -f concat`. Every figure in a caption is on the page itself.

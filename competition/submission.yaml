@@ -69,7 +69,7 @@ finetune:
 partner:
   used: "Modal: vLLM serving of the untrained Glimmer to record the episodes the agentic prompts come from, and early AgentDojo scoring. Hugging Face Jobs (H200): reply generation, DPO training in Halo's hopper-1.3.0 image, and every number in `result`. Bills, both entries together, Dec 1-6 2026, dead ends included: Modal $227.42 (H100 $83.92, B200 $66.31, H200 $65.64, CPU/memory/other $11.55), all from credits; Hugging Face Jobs about $128 (H200 at $5/h, about 26 GPU hours), from a credit coupon. White Circle: its policy scorer was the reward of a second stage on top of the submitted adapter (offline GRPO in Halo, five policies of my own wording, about 5,400 replies scored). Through the eval command that stage let 7 of 200 attacks through against 9 for the submitted adapter (p 0.5) and finished slightly fewer tasks, so it is reported in the writeup and is not in the submitted adapter."
   url: "https://huggingface.co/spaces/pranayjoshi/halo-glimmer-writeup"   # public since Dec 12
-  video: ""
+  video: "https://huggingface.co/spaces/pranayjoshi/halo-injection-demo/resolve/main/halo-glimmer-demo.mp4"   # a 40-second walkthrough of the demo page for this entry (recorded runs; planner/demo/injection/video/record.py makes the frames)
 
 final_review: true         # set on the participant's word, Dec 12 2026
 trajectories: ["https://huggingface.co/datasets/pranayjoshi/halo-trajectories"]   # redacted session logs (scripts/package_trajectories.py); PRIVATE now, make public before the cutoff, re-pack near the final commit

@@ -77,8 +77,9 @@ obeys in only 4.1% of greedy replies, which made obeying replies hard to collect
 sides are its own words, so a pair teaches a preference between two things it already says.
 
 The second kind of pair exists because of something I ran into while testing. Glimmer almost never makes several tool
-calls at once: 3.5% on BFCL's parallel category at reasoning level high. So I paired its own answers to 213 requests
-from my generator, one with exactly the right calls and one without.
+calls at once: 3.5% on BFCL's parallel category at reasoning level high. So I gave it 213 requests from my generator
+that need several calls, 25 times at each reasoning level. Where its answers included one with exactly the right calls
+and one without, I paired the two. That happened for 133 of the requests and gave 400 pairs, 381 of them for training.
 
 ## Data
 

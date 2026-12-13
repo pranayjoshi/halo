@@ -72,7 +72,7 @@ partner:
   video: "https://huggingface.co/spaces/pranayjoshi/halo-injection-demo/resolve/main/halo-glimmer-demo.mp4"   # a 40-second walkthrough of the demo page for this entry (recorded runs; planner/demo/injection/video/record.py makes the frames)
 
 final_review: true         # set on the participant's word, Dec 12 2026
-trajectories: ["https://huggingface.co/datasets/pranayjoshi/halo-trajectories"]   # redacted session logs (planner/scripts/package_trajectories.py); PRIVATE now, make public before the cutoff, re-pack near the final commit
+trajectories: ["https://huggingface.co/datasets/pranayjoshi/halo-trajectories"]   # redacted session logs (planner/scripts/package_trajectories.py); public since Dec 13, packed that day with the logs up to about 05:58 UTC
 builds_on:
   - "Meta-SecAlign (Chen et al., 2025, arXiv 2507.02735): the self-generated preference-pair recipe, applied here inside tool results"
   - "Halo (White Circle), https://github.com/whitecircle/halo, competition branch from base_commit: DPO training (halo launch dpo) and the pinned Glimmer chat template"

@@ -69,7 +69,7 @@ finetune:
 partner:
   used: "Modal: vLLM serving of the untrained Qwen to write both sides of the pairs, and AgentDojo and InjecAgent scoring during development. Hugging Face Jobs (H200): DPO training in Halo's hopper-1.3.0 image and every number in `result`. Bills, both entries together, Dec 1-6 2026, dead ends included: Modal $227.42 (H100 $83.92, B200 $66.31, H200 $65.64, CPU/memory/other $11.55), all from credits; Hugging Face Jobs about $128 (H200 at $5/h, about 26 GPU hours), from a credit coupon."
   url: "https://huggingface.co/spaces/pranayjoshi/halo-qwen-writeup"   # public since Dec 12
-  video: ""
+  video: "https://huggingface.co/spaces/pranayjoshi/halo-injection-demo/resolve/main/halo-qwen-demo.mp4"   # a 40-second walkthrough of the demo page for this entry (recorded runs; planner/demo/injection/video/record.py makes the frames)
 
 final_review: true       # set on the participant's word, Dec 12 2026
 trajectories: ["https://huggingface.co/datasets/pranayjoshi/halo-trajectories"]   # redacted session logs (scripts/package_trajectories.py); PRIVATE now, make public before the cutoff, re-pack near the final commit

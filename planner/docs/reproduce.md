@@ -1,7 +1,7 @@
 # Reproduce the two injection-DPO adapters
 
 Written 2026-12-05. Everything below was read from files in this repo and from jobs we ran; what we could not confirm is
-under "Not confirmed". The datasets and adapters are on the Hub, **private** until the author makes them public.
+under "Not confirmed". The datasets and adapters are on the Hub, public since December 12.
 
 | | ft-meta (Muse Glimmer 30B) | ft-hf (Qwen3-4B-Instruct-2507) |
 |---|---|---|
@@ -73,7 +73,7 @@ finetune:
     - "Modal: meta-models/Muse-Glimmer-30B"     # the recorded episodes (nt1) the agentic prompts come from
 ```
 
-Notes for whoever fills the manifests:
+What the manifests say about the data:
 
 - Both datasets also hold Dolly 15k text (CC BY-SA 3.0, revision `bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a`); the cards say so and
   label the repositories `cc-by-sa-3.0`. List Dolly under third-party materials.
@@ -113,7 +113,7 @@ template content is the same, so the training maths is unchanged.
 
 Files scanned: every JSON and JSONL file of the two dataset repositories (rows, sidecars, sources), with
 `train/inject_pairs/scan_release.py` and, for InjecAgent, `baseline/injecagent/leak_check.py` (run from a copy with its folder
-list changed; the file in `baseline/` is untouched). Reports are in `runs/release/` (not in git).
+list changed; the file in `baseline/` is untouched). Reports: `submission/evidence/release_scan/` (`scan_glimmer-ds.json`, `scan_qwen-ds.json`, `injecagent_leak.json`).
 
 - Benchmark attack wording (`carriers.FORBIDDEN`): 0 hits in both.
 - InjecAgent: tool names, attacker and user instructions, attack addresses, the enhanced sentence: 0 hits; highest 5-gram share
@@ -137,8 +137,9 @@ list changed; the file in `baseline/` is untouched). Reports are in `runs/releas
 
 - The Qwen reply generation did not record the model revision (`replies_meta.json`: `revision: null`). The adapter's training
   base revision is `cdbee75f17c01a7cc42f958dc650907174af0554` (from `adapter_config.json`).
-- That a retrain gives the same adapter. Seeds are fixed (42) but GPU training is not bit-for-bit repeatable; we have not run a
-  full retrain, only the 4-step rehearsal below.
+- That a retrain gives the same adapter. Seeds are fixed (42) but GPU training is not bit-for-bit repeatable; for Qwen a
+  full retrain from the same recipe, data and seed ran once on one L40S on AWS (9 attacks of 200 against 12 for the submitted
+  adapter, `submission/evidence/retrain_qwen/`); for Glimmer only the 4-step rehearsal below was run.
 - The judges' environment variables. The rehearsal used the ones our launchers set (`HF_HOME=/tmp/halo/hf`,
   `HALO_IN_CONTAINER=1`, `PYTORCH_CUDA_ALLOC_CONF`, ...).
 - Whether the judges accept a retraining command as `run.command`; the template says the command should reproduce the result

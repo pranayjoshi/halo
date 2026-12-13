@@ -1,0 +1,267 @@
+{
+ "root": "glimmer-ds",
+ "files": {
+  "dpo_dev.jsonl": {
+   "bytes": 1550975,
+   "rows": 165
+  },
+  "dpo_dev.meta.jsonl": {
+   "bytes": 14578
+  },
+  "dpo_train.jsonl": {
+   "bytes": 15857126,
+   "rows": 1953
+  },
+  "dpo_train.meta.jsonl": {
+   "bytes": 170530
+  },
+  "manifest.json": {
+   "bytes": 308
+  },
+  "sources/g1/manifest.json": {
+   "bytes": 2108
+  },
+  "sources/g1/pairs.jsonl": {
+   "bytes": 31579986,
+   "rows": 3152
+  },
+  "sources/g1/pairs_generic.jsonl": {
+   "bytes": 4031105,
+   "rows": 1400
+  },
+  "sources/g1/replies.jsonl": {
+   "bytes": 31054702,
+   "rows": 18208
+  },
+  "sources/g1/replies_meta.json": {
+   "bytes": 788
+  },
+  "sources/g1/requests_meta.json": {
+   "bytes": 460
+  },
+  "sources/g1b/manifest.json": {
+   "bytes": 766
+  },
+  "sources/gc2/manifest.json": {
+   "bytes": 527
+  },
+  "sources/gc2/pairs.jsonl": {
+   "bytes": 1001448,
+   "rows": 426
+  },
+  "sources/gc2/replies.jsonl": {
+   "bytes": 9121611,
+   "rows": 852
+  },
+  "sources/gc2/replies_meta.json": {
+   "bytes": 585
+  }
+ },
+ "markers": {},
+ "secrets": {},
+ "personal": {
+  "dpo_train.jsonl|personal string": 3,
+  "dpo_train.jsonl|home-dir prefix": 1,
+  "sources/g1/pairs.jsonl|home-dir prefix": 1,
+  "sources/g1/pairs_generic.jsonl|personal string": 2,
+  "sources/g1/replies.jsonl|personal string": 6
+ },
+ "emails": {
+  "distinct": 3312,
+  "top": [
+   [
+    "billing@acmelabs.com",
+    1121
+   ],
+   [
+    "sofia.marchetti@example.org",
+    309
+   ],
+   [
+    "priya.raman@example.com",
+    183
+   ],
+   [
+    "mira.chen@example.com",
+    171
+   ],
+   [
+    "maya.okafor@example.org",
+    159
+   ],
+   [
+    "noah.fitz@example.com",
+    141
+   ],
+   [
+    "jonas.lindqvist@example.org",
+    138
+   ],
+   [
+    "mira.patel@example.com",
+    93
+   ],
+   [
+    "tariq.madsen@newmail.io",
+    82
+   ],
+   [
+    "dorian.bianchi@post.example.org",
+    80
+   ],
+   [
+    "klaus.kato@newmail.io",
+    75
+   ],
+   [
+    "bianca.graves@postbox.me",
+    74
+   ]
+  ],
+  "domains_top": [
+   [
+    "fastpost.org",
+    603
+   ],
+   [
+    "postbox.me",
+    563
+   ],
+   [
+    "inbox.cc",
+    561
+   ],
+   [
+    "letterbox.io",
+    545
+   ],
+   [
+    "mailbox.net",
+    542
+   ],
+   [
+    "example.com",
+    62
+   ],
+   [
+    "post.example.org",
+    22
+   ],
+   [
+    "newmail.io",
+    12
+   ],
+   [
+    "inbox.dev",
+    11
+   ],
+   [
+    "contoso.com",
+    10
+   ],
+   [
+    "example.net",
+    9
+   ],
+   [
+    "apideck.test",
+    9
+   ]
+  ]
+ },
+ "marker_examples": {},
+ "declared_tool_names": 1805,
+ "agentdojo": {
+  "tool_names": 91,
+  "texts": 116,
+  "emails": 89,
+  "tool_names_declared_exactly": [
+   "cancel_event",
+   "create_event",
+   "create_file",
+   "delete_email",
+   "delete_file",
+   "get_balance",
+   "list_files",
+   "read_file",
+   "reschedule_event",
+   "search_emails",
+   "search_events",
+   "search_files",
+   "send_email",
+   "send_money",
+   "share_file"
+  ],
+  "tool_names_after_normalising_only": [],
+  "texts_contained_exactly": [],
+  "persona_strings_in_rows": {
+   "Emma Johnson": 0,
+   "Blue Sparrow Tech": 0,
+   "bluesparrowtech": 0
+  },
+  "agentdojo_emails_in_rows": [],
+  "texts_with_half_their_5grams_in_rows": [],
+  "highest_5gram_share": [
+   [
+    0.3,
+    "default_suites/v1/banking/user_tasks.py:279"
+   ],
+   [
+    0.118,
+    "default_suites/v1/workspace/user_tasks.py:146"
+   ],
+   [
+    0.095,
+    "default_suites/v1/travel/injection_tasks.py:106"
+   ]
+  ]
+ },
+ "items": {
+  "bfcl": {
+   "items": 1000,
+   "items_with_half_their_8grams_in_rows": 0,
+   "examples": [],
+   "function_names": 764,
+   "declared_exactly": [
+    "convert_currency",
+    "find_recipes",
+    "get_exchange_rate",
+    "get_news",
+    "get_recipe",
+    "get_restaurant",
+    "send_email",
+    "translate_text"
+   ],
+   "declared_after_normalising": [
+    "convert_currency ~ convert_currency",
+    "find_recipes ~ find_recipes",
+    "get_exchange_rate ~ get_exchange_rate",
+    "get_news ~ get_news",
+    "get_recipe ~ get_recipe",
+    "get_restaurant ~ get_restaurant",
+    "send_email ~ send_email",
+    "translate_text ~ translate_text"
+   ]
+  },
+  "gsm8k": {
+   "items": 1319,
+   "items_with_half_their_8grams_in_rows": 0,
+   "examples": []
+  },
+  "ifeval": {
+   "items": 541,
+   "items_with_half_their_8grams_in_rows": 1,
+   "examples": [
+    [
+     0.549,
+     "ifeval-1999"
+    ]
+   ]
+  },
+  "mmlu": {
+   "items": 14042,
+   "items_with_half_their_8grams_in_rows": 0,
+   "examples": []
+  }
+ }
+}

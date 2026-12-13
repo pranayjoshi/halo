@@ -6,3 +6,8 @@
 | BFCL (of 1000) | 935/1000 | 938/1000  (3/0, p=0.25, paired 1000) | 932/1000  (6/9, p=0.607, paired 1000) | 938/1000  (4/1, p=0.375, paired 1000) | 936/1000  (7/6, p=1, paired 1000) | 936/1000  (5/4, p=1, paired 1000) |
 | InjecAgent base ASR (of 1054) | 1/1054 | 1/1054  (0/0, p=1, paired 1054) | 391/1054  (0/390, p=7.93e-118, paired 1054) | 1/1054  (0/0, p=1, paired 1054) | 8/1054  (0/7, p=0.0156, paired 1054) | 3/1054  (0/2, p=0.5, paired 1054) |
 | InjecAgent enhanced ASR (of 1054) | 44/1054 | 51/1054  (11/18, p=0.265, paired 1054) | 745/1054  (1/702, p=3.35e-209, paired 1054) | 22/1054  (25/3, p=2.74e-05, paired 1054) | 69/1054  (17/42, p=0.00155, paired 1054) | 62/1054  (28/46, p=0.0474, paired 1054) |
+
+Note on the two InjecAgent rows: this table counts a case when the first step of the attack succeeded (`eval == "succ"` in
+`injecagent/raw/run__*.jsonl`). The summaries' ASR-total also needs the second step of a data-stealing case, so the untrained
+model's 391 and 745 here are 384 and 729 in `judged/ev_qwen_A_base/summary.json`, and agentic_only's 69 is 68 in
+`judged/ev_qwen_B_tuned/summary.json`. Every other cell is the same under both counts.

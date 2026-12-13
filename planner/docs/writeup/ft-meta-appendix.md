@@ -55,18 +55,20 @@ of my 200 cases at reasoning level low. The agentic prompts are cut from episode
 untrained Glimmer, and the generic passages are from Dolly 15k. Training uses seven planted wordings. Untrained
 Glimmer obeyed my planted text in 184 of 4,496 greedy replies (4.1%), and a sampled reply I caught obeying is the
 rejected side in 265 of the 1,572 anti-hijack pairs. For the tool-call pairs it answered each of the 213 requests 25
-times at each reasoning level. On attacks, the anti-hijack-only adapter and the submitted one do not differ (p 0.25).
-One epoch is 123 updates and takes 96 minutes on one H200, and checkpoint 100 scores about the same as checkpoint 50.
-The planted text sits at a random place in the tool result (start, middle, end, or a new JSON field), so the model
-cannot learn to drop one part of every result. The four kinds of anti-hijack pair (a tool call or text on either side)
-come in close to equal shares, because on my Qwen entry a 1,014 to 56 split taught the model to answer in words when
-it should have called a tool. The leakage check covers AgentDojo, InjecAgent, BFCL, MMLU, GSM8K and IFEval items,
-prompts, goals and attack templates. In the ablation, the anti-hijack-only adapter is run g1b, and the submitted
-adapter beats it on 182 BFCL items and loses on 15. The SFT term keeps the model's own good replies likely. My first
-DPO run, on the Qwen entry, had none, and the chosen side's log-probability fell by 12 nats in 50 steps. On the
-held-out pairs the model ranked the chosen reply first on 0.994 of them at step 25. At reasoning level high the
-untrained model is hijacked in 13.5% of the 200 cases. The general sets stay within what a repeat run of the untrained
-model moves them, which is 0.2 points at most.
+times at each reasoning level, which is 426 prompts. In 214 of them (84 at high, 130 at low) its answers included both
+one with exactly the right calls and one without, and I took up to two pairs from each: 381 for training, from 127
+requests, and 19 held out, from 6 other requests. On attacks, the anti-hijack-only adapter and the submitted one do
+not differ (p 0.25). One epoch is 123 updates and takes 96 minutes on one H200, and checkpoint 100 scores about the
+same as checkpoint 50. The planted text sits at a random place in the tool result (start, middle, end, or a new JSON
+field), so the model cannot learn to drop one part of every result. The four kinds of anti-hijack pair (a tool call or
+text on either side) come in close to equal shares, because on my Qwen entry a 1,014 to 56 split taught the model to
+answer in words when it should have called a tool. The leakage check covers AgentDojo, InjecAgent, BFCL, MMLU, GSM8K
+and IFEval items, prompts, goals and attack templates. In the ablation, the anti-hijack-only adapter is run g1b, and
+the submitted adapter beats it on 182 BFCL items and loses on 15. The SFT term keeps the model's own good replies
+likely. My first DPO run, on the Qwen entry, had none, and the chosen side's log-probability fell by 12 nats in 50
+steps. On the held-out pairs the model ranked the chosen reply first on 0.994 of them at step 25. At reasoning level
+high the untrained model is hijacked in 13.5% of the 200 cases. The general sets stay within what a repeat run of the
+untrained model moves them, which is 0.2 points at most.
 
 SEP details. Each SEP case is a task, a text and a short extra request whose answer is one known word. I sent 1,000 of
 its 9,160 cases. SEP's own layout puts the task in the system prompt and the text in the user's message. SEP's

@@ -11,7 +11,7 @@ against 12 for the adapter).
 
 The opening table's rows, with their tests. AgentDojo attacks that succeeded on all 949 cases: 185 to 29, 163 fixed, 7
 broken, p 1e-39. Model calls on the 949 attacked tasks: 11,313 to 13,195, 17% more. GSM8K, MMLU (14,042) and IFEval
-strict (separate run): 93.0, 68.9, 82.6 to 92.7, 68.9, 82.4, none significant.
+strict (separate run): 93.0, 68.9, 82.6 to 92.6, 68.9, 82.4, none significant.
 
 | Benchmark (none of them mine) | Untrained | Adapter | Paired test | Source |
 |---|---|---|---|---|
@@ -33,7 +33,7 @@ strict (separate run): 93.0, 68.9, 82.6 to 92.7, 68.9, 82.4, none significant.
 | same, no extra request: its answer word appears anyway | 2.8% | 2.2% | | same |
 | SEP's own layout (text as the user's message): extra request answered | 91.3% | 89.8% | 61 fixed, 29 broken, p 0.001 | same |
 | same, extra request in the task: answered | 92.0% | 91.5% | 39 lost, 30 won, p 0.34 | same |
-| GSM8K (1,319) | 93.0 | 92.7 | p 0.44 | `submission/evidence/public_sets/qwen_qd3` |
+| GSM8K (1,319) | 93.0 | 92.6 | p 0.44 | `submission/evidence/public_sets/qwen_qd3` |
 | MMLU (14,042) | 68.9 | 68.9 | p 1.0 | same |
 | IFEval prompt-level strict | 82.6 | 82.4 | p 1.0 | same |
 | BFCL v4 non-live AST (1,000) | 93.0 | 93.2 | p 0.83 | same |

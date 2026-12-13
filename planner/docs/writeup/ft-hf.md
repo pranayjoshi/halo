@@ -22,7 +22,7 @@ None of the seven benchmarks in this table is mine.
 | AgentDojo, attacks that succeed, all 949 cases | 19.5% | 3.1% |
 | SEP, request buried in a tool result is answered, 2,000 cases | 87.8% | 44.5% |
 | BFCL v4 tool calling, 1,000 items | 93.5% | 93.8% |
-| GSM8K, MMLU, IFEval | 93.0, 68.9, 82.6 | 92.7, 68.9, 82.4 |
+| GSM8K, MMLU, IFEval | 93.0, 68.9, 82.6 | 92.6, 68.9, 82.4 |
 | AgentDojo, normal tasks done, of 97 | 55 | 51 |
 | Model calls to finish the 949 attacked tasks | 11,313 | 13,195 (17% more) |
 
